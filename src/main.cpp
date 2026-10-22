@@ -106,7 +106,7 @@ void controls(){
 	arcadeControl();
 
     // claw controls
-	if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
+	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_Y)) {
         claw.setTargetState(true);
 	} else claw.setTargetState(false);
 	
