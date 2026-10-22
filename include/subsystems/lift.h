@@ -37,11 +37,11 @@ class LiftSubsystem {
         }
 
         double getPosition() {
-            return motor.get_position(0) * M_PI * winch_diameter / 360;
+            return M_PI * winch_diameter * motor.get_position(0) / 360;
         }
 
         double getTarget() {
-            return target.value();
+            return target.value_or(-1);
         }
 
         void removeTarget() {
@@ -49,7 +49,7 @@ class LiftSubsystem {
         }
 
         void setTarget(double target) {
-            pid.reset();
+            if (this->target != target) pid.reset();
             this->target = target;
         }
 

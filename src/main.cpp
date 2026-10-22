@@ -21,28 +21,76 @@ void initialize() {
         }
     });
 
-
     // this wil probably cause memory issues now that i think of it
     // maybe don't use it....
 
     // update subsystem periodics yay!!
     // pros::Task update_subsystems_task(update_periodics_loop);
-
 }
 
 void disabled() {}
 
 void competition_initialize() {}
 
-// for tuning
-void autonomous() {
-
+void league_auton_one() {
     // set position to x:0, y:0, heading:0
     chassis.setPose(0, 0, 0);
-    // turn to face heading 90 with a very long timeout
-    chassis.turnToHeading(90, 100000);
+
+    //toggle
+    toggle_right.move(0.6 * 127);
+
+    claw.setTargetState(true);
+    while (!claw.isAtTarget()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+    // freeSubsystems();
+    claw.brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+
+    lift.setPct(1.0 * 127);
+    pros::delay(150);
+        lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+
+    toggle_right.move(0.0);
+    chassis.moveToPoint(-15.25, 15.9, 1000, {}, false);
+
+    chassis.setPose(0, 0, 0);
+    chassis.moveToPoint(0, -0.85, 10000, {false, 0, 0.7, 110});
+
+    pros::delay(500);
+    claw.setTargetState(false);
+    while (!claw.isAtTarget()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+    freeSubsystems();
+    claw.brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+
+    chassis.moveToPoint(0, -4.0, 10000, {false, 0, 0.7, 110}, false);
+    /*
+    chassis.moveToPoint(0, -13.0, 10000, {false, 0, 0.7, 110}, false);
+
+    chassis.setPose(0, 0, 0);
+
+    claw.hold = false;
+    claw.setTargetState(true);
+    chassis.moveToPoint(15, 18, 1200, {true, 0, 0.3, 95});
+
+    while (!claw.isAtTarget() && chassis.isInMotion()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+
+    claw.hold = true;*/
+
 }
 
+// for tuning
+void autonomous() {
+    freeSubsystems();
+
+    league_auton_one();
+}
 
 void arcadeControl(){
     // get left y and right x positions
@@ -53,27 +101,15 @@ void arcadeControl(){
     chassis.arcade(leftY, rightX);
 }
 
-// temp control code:
+// control code:
 void controls(){
-
 	arcadeControl();
 
     // claw controls
-	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_Y)) {
+	if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_Y)) {
         claw.setTargetState(true);
-	} 
-	else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
-        claw.setTargetState(false);
-	}
-
-    // claw intake controls
-	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-        claw.setIntakePct(0.75);
-	} 
-	else {
-        claw.setIntakePct(0.0);
-	}
-
+	} else claw.setTargetState(false);
+	
     // toggle controls
 	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
         toggle_left.move(1.0 * 127);
@@ -86,18 +122,22 @@ void controls(){
 
     // lift controls
 	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+        lift.removeTarget();
 		lift.setPct(0.6);
 	}
 	else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+        lift.removeTarget();
 		lift.setPct(-0.6);
-	} 
+	}
     else {
-        lift.setPct(0.0);
-        lift_motors.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
-        lift_motors.brake();
+        if (lift.getTarget() == -1) {
+            lift.setPct(0.0);
+            lift_motors.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
+            lift_motors.brake();
+        }
     }
-}
 
+}
 
 // default op-control code for lemlib
 void opcontrol() {

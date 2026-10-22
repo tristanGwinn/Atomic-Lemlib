@@ -52,9 +52,9 @@ lemlib::OdomSensors odom_sensors(
 
 // lateral PID controller
 lemlib::ControllerSettings lateral_controller(
-                                              10, // proportional gain (kP)
+                                              15, // proportional gain (kP)
                                               0, // integral gain (kI)
-                                              3, // derivative gain (kD)
+                                              3.3, // derivative gain (kD)
                                               3, // anti windup
                                               1, // small error range, in inches
                                               100, // small error range timeout, in milliseconds
@@ -65,9 +65,9 @@ lemlib::ControllerSettings lateral_controller(
 
 // angular PID controller
 lemlib::ControllerSettings angular_controller(
-                                              2, // proportional gain (kP)
+                                              2.46, // proportional gain (kP)
                                               0, // integral gain (kI)
-                                              10, // derivative gain (kD)
+                                              10.95, // derivative gain (kD)
                                               3, // anti windup
                                               1, // small error range, in degrees
                                               100, // small error range timeout, in milliseconds
@@ -84,10 +84,9 @@ lemlib::Chassis chassis(
                         odom_sensors // odometry sensors
 );
 
-pros::MotorGroup lift_motors({-11, 19}, pros::MotorGearset::blue); // lift motors
+pros::MotorGroup lift_motors({19, -11}, pros::MotorGearset::blue); // lift motors
 const double lift_winch_diameter = 0.75;    // in inches
-lemlib::PID lift_pid(1.5, 0, 0.15, 0);
-
+lemlib::PID lift_pid(2.0, 0, 0.15, 0);
 LiftSubsystem lift(
                 lift_motors,
                 lift_winch_diameter,
@@ -96,7 +95,6 @@ LiftSubsystem lift(
 
 pros::Motor claw_motor(12);      // claw open-close motor | forward = close
 pros::Motor intake_motor(20);    // claw intake motor | forward = in
-
 ClawSubsystem claw(
                 claw_motor,
                 intake_motor
@@ -104,7 +102,6 @@ ClawSubsystem claw(
 
 pros::Motor toggle_right(13);
 pros::Motor toggle_left(-18);
-
 
 inline void updateSubsystemPeriodics(){
     lift.periodic();

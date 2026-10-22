@@ -14,7 +14,7 @@ class ClawSubsystem {
         double claw_max_pct = 0.7;
         double intake_max_pct = 1.0;
 
-        bool closed = true;
+        bool closed = false;
         std::optional<bool> target;
 
         int settle_ticks = 0;
@@ -27,14 +27,29 @@ class ClawSubsystem {
             intake_motor.tare_position();
         }
 
+        bool hold = true;
+
         void periodic() {
             position = getClawPosition();
+            
+            // if the the desired state is closed
+            if (target.value_or(0)){ this->setIntakePct(intake_max_pct); }
+            else { this->setIntakePct(0.0); }
  
             // if the motor is not powered and a target is set, move with the PID controller 
             if (target.has_value()) {
+
+                if (abs(position - prev_position) <= 0.5) settle_ticks++;
+                else closed != target;  // is the position has changed update the status is not equal to the state
+
                 if (target.value() == closed)
                 {
-                    brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+                    hold ? 
+                        claw_motor.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD)
+                    :   closed ? claw_motor.move(0.4) : claw_motor.move(-0.05);
+                    
+                    claw_motor.brake();
+                    // closed ? claw_motor.move(0.4) : claw_motor.move(-0.05);
                 } 
                 else if (target.value())    // target is closed 
                 {
@@ -46,7 +61,7 @@ class ClawSubsystem {
                 }
             }
 
-            if (position == prev_position && target.has_value()) settle_ticks++;
+
             if (settle_ticks >= 25) closed = target.value();
 
             prev_position = position;
