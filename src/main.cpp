@@ -7,6 +7,8 @@ void initialize() {
     pros::lcd::initialize(); // initialize brain screen
     chassis.calibrate(); // calibrate sensors
 
+    freeSubsystems();   // make sure the subsystems are reset and pretty!!
+
     // print position to brain screen
     pros::Task screen_task([&]() {
         while (true) {
@@ -19,7 +21,6 @@ void initialize() {
         }
     });
 
-    freeSubsystems();   // make sure the subsystems are free'd!!
 
     // this wil probably cause memory issues now that i think of it
     // maybe don't use it....
@@ -105,8 +106,6 @@ void opcontrol() {
     // loop forever
     while (true) {
 		controls();		// run temporary controls (include/controls.h)
-
-        // claw.periodic();
         updateSubsystemPeriodics();     // run subsystem periodics
 
         // delay to save resources

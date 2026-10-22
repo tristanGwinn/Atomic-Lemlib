@@ -12,10 +12,12 @@ class ClawSubsystem {
         double prev_position = 0;
 
         double claw_max_pct = 0.7;
-        double intake_max_pct = 0.7;
+        double intake_max_pct = 1.0;
 
         bool closed = true;
         std::optional<bool> target;
+
+        int settle_ticks = 0;
 
     public:
         explicit ClawSubsystem(pros::v5::Motor &claw_motor, pros::v5::Motor &intake_motor)
@@ -32,8 +34,7 @@ class ClawSubsystem {
             if (target.has_value()) {
                 if (target.value() == closed)
                 {
-                    claw_motor.move(0);
-                    // brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
+                    brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
                 } 
                 else if (target.value())    // target is closed 
                 {
@@ -45,8 +46,8 @@ class ClawSubsystem {
                 }
             }
 
-            if (position == prev_position && target.has_value())
-                closed = target.value();
+            if (position == prev_position && target.has_value()) settle_ticks++;
+            if (settle_ticks >= 25) closed = target.value();
 
             prev_position = position;
         }
@@ -59,12 +60,18 @@ class ClawSubsystem {
             return closed;
         }
 
+        bool isAtTarget() {
+            return closed == target.value();
+        }
+
         void setTargetState(bool target) {
+            if (this->target != target) settle_ticks = 0;   // if target is changes, reset the settle counter
             this->target = target;
         }
 
         void removeClawTarget() {
             this->target = std::nullopt;
+            settle_ticks = 0;
         }
 
         void brakeClawMotor(pros::motor_brake_mode_e brake_mode) {
