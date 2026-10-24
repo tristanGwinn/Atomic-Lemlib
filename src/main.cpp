@@ -38,6 +38,7 @@ void league_auton_one() {
 
     //toggle
     toggle_right.move(0.6 * 127);
+    toggle_left.move(0.6 * 127);
 
     claw.setTargetState(true);
     while (!claw.isAtTarget()) {
@@ -85,11 +86,186 @@ void league_auton_one() {
 
 }
 
+/*void skills() {
+    // set position to x:0, y:0, heading:0
+    chassis.setPose(0, 0, 0);
+
+    toggle_right.move(0.45 * 127);
+    toggle_left.move(0.45 * 127);
+    
+    claw.setTargetState(true);
+    while (!claw.isAtTarget()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+    // freeSubsystems();
+    claw.brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+    claw.setIntakePct(0.4*127);
+
+    lift.setPct(1.0 * 127);
+    pros::delay(300);
+        lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+
+    toggle_right.move(0.0);
+    toggle_left.move(0.0);
+    chassis.moveToPoint(15.5, 14.75, 1000, {}, false);
+
+    chassis.setPose(0, 0, 0);
+    chassis.moveToPoint(0, 0.85, 10000, {false, 0, 0.7, 110}, false);
+    chassis.moveToPoint(0, 0.45, 10000, {false, 0, 0.7, 110}, false);
+
+    lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_COAST);
+    claw.brakeIntakeMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
+    pros::delay(250);
+    claw.setTargetState(false);
+    while (!claw.isAtTarget()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+    freeSubsystems();
+
+    // go for next pin
+    lift.setPct(1.0 * 127);
+    pros::delay(200);
+        lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_COAST);
+    chassis.setPose(0, 0, 0);
+    chassis.moveToPoint(0, -17, 1000, {.forwards=false}, false);
+    chassis.moveToPoint(-19, -3, 1000, {}, false);
+    chassis.moveToPose(-22, 3.5, -50, 1000, {.maxSpeed=30});
+    claw.setTargetState(true);
+    while (!claw.isAtTarget()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+    claw.setIntakePct(0.4*127);
+    lift.setPct(1.0 * 127);
+    pros::delay(450);
+        lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+
+    // score it
+    chassis.moveToPoint(-4, 6, 1000, {}, false);
+    lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_COAST);
+    claw.brakeIntakeMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
+    pros::delay(100);
+    claw.setTargetState(false);
+    while (!claw.isAtTarget()) {
+        claw.periodic();
+        pros::delay(10);
+    }
+    freeSubsystems();
+}*/
+
+void skills() {
+    claw.setTargetState(false);
+    claw.brakeClawMotor(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+    lift.setPct(0.3*127);
+    pros::delay(200);
+    lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD); // this is just to get the lift/claw out of the way to not hit anything
+    chassis.setPose(-65, 1, 90); // set the starting point of robot on the field
+
+    // first score
+    chassis.moveToPoint(-46.767, 0.5, 1000);
+    chassis.turnToHeading(180, 1000);
+    chassis.moveToPoint(-46.767, -15.324, 1000);
+
+    // go to matchload (1)
+    chassis.moveToPoint(-46.767, -3, 600, {.forwards=false}, false);
+    chassis.moveToPoint(-58, -5, 1000, {.earlyExitRange=3});
+    chassis.moveToPoint(-58, -44.578, 1000);
+    chassis.moveToPoint(-53, -58.707, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, -58.707, 1000);
+
+    // score (1)
+    chassis.moveToPoint(-55, -58.707, 1000, {.forwards=false});
+    chassis.moveToPoint(-48, -32, 1000);
+    chassis.turnToHeading(0, 1000);
+    chassis.moveToPoint(-50, -29, 1000, {}, false);
+    pros::delay(10000); //remove this
+    //theoretically every position before this is correct
+
+    // back to matchloader (2)
+    chassis.moveToPoint(-55, -58.707, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, -58.707, 1000);
+
+    // score (2)
+    chassis.moveToPoint(-55, -58.707, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, -29, 1000, {}, false);
+    pros::delay(1000); //remove this
+
+    // back to matchloader (3)
+    chassis.moveToPoint(-55, -58.707, 1000, {.forwards=false});
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, -58.707, 1000);
+
+    // score (3)
+    chassis.moveToPoint(-55, -58.707, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, -29, 1000, {}, false);
+    pros::delay(1000); //remove this
+
+    // back to matchloader (4)
+    chassis.moveToPoint(-55, -58.707, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, -58.707, 1000);
+
+    // score (4)
+    chassis.moveToPoint(-55, -58.707, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, -29, 1000, {}, false);
+    pros::delay(1000); //remove this
+
+    // go to other matchloader (1)
+    chassis.moveToPoint(-46.966, -40, 1000, {.forwards=false});
+    chassis.moveToPoint(-60, -31, 1000, {.earlyExitRange=3});
+    chassis.moveToPoint(-60, 23, 1000, {.earlyExitRange=3});
+    chassis.moveToPoint(-52, 58.767, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, 58.767, 1000);
+
+    // score (1)
+    chassis.moveToPoint(-55, 58.767, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, 29,  1000, {}, false);
+
+    // back to matchloader (2)
+    chassis.moveToPoint(-46.966, 40, 1000, {.forwards=false});
+    chassis.moveToPoint(-52, 58.767, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, 58.767, 1000);
+
+    // score (2)
+    chassis.moveToPoint(-55, 58.767, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, 29,  1000, {}, false);
+
+    // back to matchloader (3)
+    chassis.moveToPoint(-46.966, 40, 1000, {.forwards=false});
+    chassis.moveToPoint(-52, 58.767, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, 58.767, 1000);
+
+    // score (3)
+    chassis.moveToPoint(-55, 58.767, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, 29,  1000, {}, false);
+
+    // back to matchloader (4)
+    chassis.moveToPoint(-46.966, 40, 1000, {.forwards=false});
+    chassis.moveToPoint(-52, 58.767, 1000);
+    chassis.turnToHeading(270, 1000);
+    chassis.moveToPoint(-62, 58.767, 1000);
+
+    // score (4)
+    chassis.moveToPoint(-55, 58.767, 1000, {.forwards=false});
+    chassis.moveToPoint(-46.966, 29,  1000, {}, false);
+
+    // park
+    chassis.moveToPoint(-46.966, 40, 1000, {.forwards=false});
+    chassis.moveToPoint(-5, 5, 1000);
+}
+
 // for tuning
 void autonomous() {
     freeSubsystems();
 
-    league_auton_one();
+    skills();
 }
 
 void arcadeControl(){
@@ -106,9 +282,11 @@ void controls(){
 	arcadeControl();
 
     // claw controls
-	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_Y)) {
-        claw.setTargetState(true);
-	} else claw.setTargetState(false);
+	static bool claw_closed = false;
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_R2)) {
+        claw_closed = !claw_closed;
+    }
+    claw.setTargetState(claw_closed);
 	
     // toggle controls
 	if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {

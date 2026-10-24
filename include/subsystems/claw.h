@@ -2,6 +2,7 @@
 
 #include <optional>
 #include "lemlib/api.hpp" // IWYU pragma: keep
+#include <cmath>
 
 class ClawSubsystem {
     private:
@@ -19,6 +20,11 @@ class ClawSubsystem {
 
         int settle_ticks = 0;
 
+        double hold_pct = 0.4;
+
+        bool settled = false;
+        double open_hold_pct = 0.1;   // gentle push toward the stop once open
+
     public:
         explicit ClawSubsystem(pros::v5::Motor &claw_motor, pros::v5::Motor &intake_motor)
          : claw_motor(claw_motor), intake_motor(intake_motor) {
@@ -31,40 +37,41 @@ class ClawSubsystem {
 
         void periodic() {
             position = getClawPosition();
-            
-            // if the the desired state is closed
-            if (target.value_or(0)){ this->setIntakePct(intake_max_pct); }
-            else { this->setIntakePct(0.0); }
- 
-            // if the motor is not powered and a target is set, move with the PID controller 
-            if (target.has_value()) {
 
-                if (abs(position - prev_position) <= 0.5) settle_ticks++;
-                else closed != target;  // is the position has changed update the status is not equal to the state
+            setIntakePct(target.value_or(false) ? intake_max_pct : 0.0);
+            if (!target.has_value()) return;
 
-                if (target.value() == closed)
-                {
-                    hold ? 
-                        claw_motor.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD)
-                    :   closed ? claw_motor.move(0.4) : claw_motor.move(-0.05);
-                    
-                    claw_motor.brake();
-                    // closed ? claw_motor.move(0.4) : claw_motor.move(-0.05);
-                } 
-                else if (target.value())    // target is closed 
-                {
-                    claw_motor.move(claw_max_pct * 127);
-                }
-                else    // target is false = open (or evil magic)
-                {
-                    claw_motor.move(-claw_max_pct * 127);
+            // only look for "settled" until it latches for this target
+            if (!settled) {
+                if (std::fabs(position - prev_position) <= 0.5) settle_ticks++;
+                else settle_ticks = 0;
+
+                if (settle_ticks >= 25) {
+                    settled = true;
+                    closed = target.value();
                 }
             }
-
-
-            if (settle_ticks >= 25) closed = target.value();
-
             prev_position = position;
+
+            if (target.value()) {
+                // closing: full power until settled, then a lighter squeeze
+                claw_motor.move((settled ? hold_pct : claw_max_pct) * 127);
+            } else {
+                // opening: full power until settled, then a gentle push on the stop
+                claw_motor.move((settled ? -open_hold_pct : -claw_max_pct) * 127);
+            }
+        }
+
+        bool isAtTarget() {
+            return target.has_value() && settled;
+        }
+
+        void setTargetState(bool target) {
+            if (this->target != target) {
+                settle_ticks = 0;
+                settled = false;     // new target, so start detecting again
+            }
+            this->target = target;
         }
 
         double getClawPosition() {
@@ -75,22 +82,16 @@ class ClawSubsystem {
             return closed;
         }
 
-        bool isAtTarget() {
-            return closed == target.value();
-        }
-
-        void setTargetState(bool target) {
-            if (this->target != target) settle_ticks = 0;   // if target is changes, reset the settle counter
-            this->target = target;
-        }
-
         void removeClawTarget() {
             this->target = std::nullopt;
             settle_ticks = 0;
+            settled = false;
         }
 
         void brakeClawMotor(pros::motor_brake_mode_e brake_mode) {
             target = std::nullopt;
+            settle_ticks = 0;
+            settled = false;
             claw_motor.set_brake_mode(brake_mode);
             claw_motor.brake();
         }
