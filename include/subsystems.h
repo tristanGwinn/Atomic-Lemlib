@@ -52,9 +52,9 @@ lemlib::OdomSensors odom_sensors(
 
 // lateral PID controller
 lemlib::ControllerSettings lateral_controller(
-                                              15, // proportional gain (kP)
+                                              12, // proportional gain (kP)
                                               0, // integral gain (kI)
-                                              3.3, // derivative gain (kD)
+                                              6.3, // derivative gain (kD)
                                               3, // anti windup
                                               1, // small error range, in inches
                                               100, // small error range timeout, in milliseconds
@@ -86,7 +86,7 @@ lemlib::Chassis chassis(
 
 pros::MotorGroup lift_motors({19, -11}, pros::MotorGearset::blue); // lift motors
 const double lift_winch_diameter = 0.75;    // in inches
-lemlib::PID lift_pid(2.0, 0, 0.15, 0);
+lemlib::PID lift_pid(6.0, 0, 0.15, 0);
 LiftSubsystem lift(
                 lift_motors,
                 lift_winch_diameter,
@@ -104,11 +104,11 @@ pros::Motor toggle_right(13);
 pros::Motor toggle_left(-18);
 
 inline void updateSubsystemPeriodics(){
-    lift.periodic();
     claw.periodic();
+    lift.periodic();
 }
 
-// im kinda dumb this is probably very be memory safe. here be dragons i guess
+// im kinda dumb this is probably very unsafe. here be dragons i guess
 [[noreturn]] void update_periodics_loop() {
 	// Loop forever
 	while (true) {

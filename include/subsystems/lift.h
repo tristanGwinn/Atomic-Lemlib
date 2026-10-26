@@ -17,6 +17,9 @@ class LiftSubsystem {
 
         std::optional<double> target;
 
+        double actuation_time = 0;
+        double motion_start_time = 0;
+
     public:
         explicit LiftSubsystem(pros::v5::MotorGroup &motors, double diameter, const lemlib::PID &pid)
          : motor(motors), winch_diameter(diameter), pid(pid) {
@@ -30,9 +33,14 @@ class LiftSubsystem {
             if (target.has_value()) {
                 const auto control_out = pid.update(position - target.value());
                 motor.move(control_out); 
-            } else {
-                // why did i write this ts is dumb
-                // motor.move(0); 
+            } else if (actuation_time != 0 && pros::millis() - motion_start_time <= actuation_time) {
+                this->brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+                actuation_time = 0;
+            } else if (pros::millis() - motion_start_time < actuation_time) {
+                motor.move(127);
+            }
+            else {
+                return;
             }
         }
 
@@ -46,6 +54,11 @@ class LiftSubsystem {
 
         void removeTarget() {
             this->target = std::nullopt;
+        }
+
+        void raiseTime(int delay){
+            motion_start_time = pros::millis();
+            actuation_time = delay;
         }
 
         void setTarget(double target) {

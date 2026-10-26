@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Atomic-Lemlib",
+    "project_name": "Atomic-Lemlib SKILLS",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -636,8 +636,8 @@
     },
     "upload_options": {
       "icon": "pizza",
-      "description": "LEMLIB 10-22-26",
-      "slot": 1
+      "description": "LEMLIB 10-24-26 NU",
+      "slot": 4
     },
     "use_early_access": false
   }
