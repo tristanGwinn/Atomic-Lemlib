@@ -8,8 +8,9 @@ class LiftSubsystem {
     private:
         pros::v5::MotorGroup &motor;
         
-        double winch_diameter;
-        // bool isWinchWound = false;
+        double resting_angle_offset;
+
+        double percent_tolerance;
 
         lemlib::PID pid;
 
@@ -17,35 +18,30 @@ class LiftSubsystem {
 
         std::optional<double> target;
 
+        pros::Task *lift_pid_task = nullptr;
+
     public:
-        explicit LiftSubsystem(pros::v5::MotorGroup &motors, double diameter, const lemlib::PID &pid)
-         : motor(motors), winch_diameter(diameter), pid(pid) {
+        explicit LiftSubsystem(pros::v5::MotorGroup &motors, double offset, const lemlib::PID &pid, double tolerance)
+         : motor(motors), resting_angle_offset(offset), pid(pid), percent_tolerance(tolerance) {
             motor.tare_position_all();    // tare encoders upon initialization
         }
 
-        void periodic() {
-            position = getPosition();
-
-            // if the motor is not powered and a target is set, move with the PID controller 
-            if (target.has_value()) {
-                const auto control_out = pid.update(position - target.value());
-                motor.move(control_out); 
-            } else {
-                // why did i write this ts is dumb
-                // motor.move(0); 
-            }
-        }
+        /*void move_to_position(double target, bool async = false) {
+            this->target = target;
+            lift_pid_task->
+            lift_pid_task = new pros::Task([&]() {
+                while (this->target.has_value() && this->target.value() == target){
+                    
+                }
+            });
+        }*/
 
         double getPosition() {
-            return M_PI * winch_diameter * motor.get_position(0) / 360;
+            return 0;
         }
 
         double getTarget() {
-            return target.value_or(-1);
-        }
-
-        void removeTarget() {
-            this->target = std::nullopt;
+            return 0;
         }
 
         void setTarget(double target) {
@@ -53,9 +49,8 @@ class LiftSubsystem {
             this->target = target;
         }
 
-        void setPct(double pct) {
-            removeTarget();
-            motor.move(pct * 127);
+        void setPctVel(double pct) {
+            motor.move(pct);
         }
 
         void brakeMotors(pros::motor_brake_mode_e brake_mode) {

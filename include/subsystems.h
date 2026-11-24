@@ -8,37 +8,39 @@
 // controller
 pros::Controller master(pros::E_CONTROLLER_MASTER);
 
-// drivetrain motors
-pros::MotorGroup left_motors({-1, -14}, pros::MotorGearset::blue);
-pros::MotorGroup right_motors({9, 10}, pros::MotorGearset::blue);
 // IMU
-pros::Imu imu(15);
+pros::Imu imu(7);
+
+// drivetrain motor groups
+pros::MotorGroup left_motor_group({-1, -3, -4}, pros::MotorGearset::blue);  // left motor group
+pros::MotorGroup right_motor_group({9, 8, 19}, pros::MotorGearset::blue);   // right motor group
 
 // drivetrain settings
-lemlib::Drivetrain drivetrain(&left_motors, // left motor group
-                              &right_motors, // right motor group
-                              11.5, // 10 inch track width
-                              lemlib::Omniwheel::NEW_275, // using new 4" omnis
-                              450, // drivetrain rpm is 360
-                              2 // horizontal drift is 2 (for now)
+lemlib::Drivetrain drivetrain(&left_motor_group,
+                              &right_motor_group,
+                              11.5,
+                              lemlib::Omniwheel::NEW_275,
+                              450,
+                              2
 );
 
 // tracking wheel setup
 
-pros::Rotation horizontal_rotational(17);
+pros::Rotation horizontal_rotational(15);
 
 lemlib::TrackingWheel horizontal_tracker(
                                 &horizontal_rotational,     // tracking port
                                 lemlib::Omniwheel::NEW_2,   // diameter
-                                -3.0                        // offset
+                                -0.188                      // offset
                             );
 
-pros::Rotation vertical_rotational(16);
+// pros::Rotation vertical_rotational(16);
 
 lemlib::TrackingWheel vertical_tracker(
-                                &vertical_rotational,         // tracking port
-                                lemlib::Omniwheel::NEW_2,  // diameter
-                                1.875                      // offset
+                                &left_motor_group,
+                                lemlib::Omniwheel::NEW_275,
+                                5.75,
+                                450
                             );
 
 // odom settings
@@ -78,56 +80,29 @@ lemlib::ControllerSettings angular_controller(
 
 // create the chassis
 lemlib::Chassis chassis(
-                        drivetrain, // drivetrain settings
+                        drivetrain,         // drivetrain settings
                         lateral_controller, // lateral PID settings
                         angular_controller, // angular PID settings
-                        odom_sensors // odometry sensors
+                        odom_sensors        // odometry sensors
 );
 
-pros::MotorGroup lift_motors({19, -11}, pros::MotorGearset::blue); // lift motors
-const double lift_winch_diameter = 0.75;    // in inches
-lemlib::PID lift_pid(2.0, 0, 0.15, 0);
-LiftSubsystem lift(
-                lift_motors,
-                lift_winch_diameter,
-                lift_pid
-);
+// lift motors
+pros::MotorGroup lift_motors({20, -21}, pros::MotorGearset::red);
 
-pros::Motor claw_motor(12);      // claw open-close motor | forward = close
-pros::Motor intake_motor(20);    // claw intake motor | forward = in
-ClawSubsystem claw(
-                claw_motor,
-                intake_motor
-);
+// lift rotational sensor
+pros::Rotation lift_sensor(11); // resting position is about 50 degrees below level.
 
-pros::Motor toggle_right(13);
-pros::Motor toggle_left(-18);
+// claw motor
+pros::Motor claw_motor(-2, pros::MotorGearset::green);
 
-inline void updateSubsystemPeriodics(){
-    lift.periodic();
-    claw.periodic();
-}
+// toggle motor
+pros::Motor toggle_motor(10, pros::MotorGearset::green);
 
-// im kinda dumb this is probably very be memory safe. here be dragons i guess
-[[noreturn]] void update_periodics_loop() {
-	// Loop forever
-	while (true) {
-		// Store the start time
-		auto start_time = pros::millis();
+// optical sensor for toggle mechanism
+pros::Optical toggle_vision(18);
 
-		// Update subsystem periodics 
-		// This might be an expensive(Time wise) computation
-		updateSubsystemPeriodics();
-
-		// Use delay until if this computation ends up being expensive, keeping loop time in check
-		pros::c::task_delay_until(&start_time, 10);
-	}
-}
-
-inline void freeSubsystems(){
-    lift.brakeMotors(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
-    lift.removeTarget();
-
-    claw.removeClawTarget();
-    claw.setIntakePct(0);
-}
+// distance sensors
+pros::Distance front_dist(12);
+pros::Distance back_dist(6);
+pros::Distance left_dist(5);
+pros::Distance right_dist(17);
