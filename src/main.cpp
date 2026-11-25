@@ -32,7 +32,9 @@ void disabled() {}
 
 void competition_initialize() {}
 
-void autonomous() { }
+void autonomous() {
+    chassis.turnToHeading(90, 6000);
+}
 
 void arcadeControl(){
     // get left y and right x positions
@@ -69,7 +71,9 @@ void opcontrol() {
             pros::delay(20);
         }
     });
-
+    float X = 0.1;
+    float angular_kp = chassis.angular_controller.kp;
+    float angular_kd = chassis.angular_controller.kd;
     // loop forever
     while (true) {
         arcadeControl();
@@ -94,7 +98,51 @@ void opcontrol() {
             lift_motors.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
             lift_motors.brake();
         }
+        
+        bool updated = false;
 
+        // Hold 'A' to tune kD instead of kP
+        bool tuning_kd = master.get_digital(pros::E_CONTROLLER_DIGITAL_A);
+
+        // Right Arrow: Add X
+        if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_RIGHT)) {
+            if (tuning_kd) angular_kd += X;
+            else angular_kp += X;
+            updated = true;
+        }
+        // Left Arrow: Subtract X
+        else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_LEFT)) {
+            if (tuning_kd) {
+                angular_kd -= X;
+                if (angular_kd < 0) angular_kd = 0;
+            } else {
+                angular_kp -= X;
+                if (angular_kp < 0) angular_kp = 0;
+            }
+            updated = true;
+        }
+        // Up Arrow: Double X step size
+        else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
+            X *= 2.0;
+            updated = true;
+        }
+        // Down Arrow: Halve X step size
+        else if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_DOWN)) {
+            X /= 2.0;
+            updated = true;
+        }
+
+        if (updated) {            
+            chassis.angular_controller.kp = angular_kp;
+            chassis.angular_controller.kd = angular_kd;
+
+            // Print what you are currently tuning and the current step size X
+            if (tuning_kd) {
+                master.print(0, 0, "KD: %.2f (X:%.2f)", angular_kd, X);
+            } else {
+                master.print(0, 0, "KP: %.2f (X:%.2f)", angular_kp, X);
+            }
+        }
         // delay to save resources
         pros::delay(10);
     }
