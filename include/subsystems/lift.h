@@ -20,9 +20,12 @@ class LiftSubsystem {
         double angle_position = 0;
         std::atomic<double> position = 0;    // this is a percentage of max height
 
+        pros::Mutex error_mutex;
+        double error = 0;
+
         pros::Mutex target_mutex;
         std::optional<double> target{std::nullopt};
-        float response_tolerance = 0.03;
+        float response_tolerance = 0.035;
 
         // This task is for functionality that needs to be executed in an ordered, periodic, fashion. For example, getting the lift target and executing pid movement
         pros::Task *periodic_task = nullptr;
@@ -54,10 +57,18 @@ class LiftSubsystem {
         void applyPidControl(){
             const auto pid_target = this->getTarget();// read the target value
             if (pid_target.has_value()){    // if no target exists, the lift can be freed up
-                const auto error = pid_target.value() - this->position.load();
-                if(this->isInTolerance(error)){
+                error_mutex.take();
+
+                error = pid_target.value() - this->position.load();
+                if (fabs(error) >= response_tolerance * 0.8)
                     motor.move(pid.update(error)); // apply the pid output  
+                else {
+                    motor.set_brake_mode(MOTOR_BRAKE_HOLD);
+                    motor.move(0);
+                    motor.brake();
                 }
+
+                error_mutex.give();
             }
         }
 
@@ -94,16 +105,11 @@ class LiftSubsystem {
             return value;
         }
 
-        bool isInTolerance(double error){
-            return fabs(error) >= response_tolerance;
-        }
-
-        void waitUntilSettled(){
-            const auto target_val = getTarget();
-            if (!target_val.has_value()) return;
-            while (!isInTolerance(target_val.value() - position.load())){
-                pros::delay(10);
-            }
+        bool isInTolerance(){
+            error_mutex.take();
+            float e = error;
+            error_mutex.give();
+            return fabs(e) >= response_tolerance;
         }
 
         void setTarget(std::optional<double> value, double tolerance = 0.03) {

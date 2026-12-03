@@ -318,9 +318,12 @@ bool wedgeState = false;
 void opcontrol() {
 
     lift.setTarget(0.6);
-    while(1){ 
-        pros::delay(20); 
-    }
+
+    // lift.waitUntilSettled();
+    // lift.brakeMotors(MOTOR_BRAKE_HOLD);
+
+    while(!lift.isInTolerance()) { pros::delay(20); }
+    
 
 
     if(pidTuning) { // VIBE CODED SLOP
