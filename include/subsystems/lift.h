@@ -22,6 +22,7 @@ class LiftSubsystem {
 
         pros::Mutex target_mutex;
         std::optional<double> target{std::nullopt};
+        float response_tolerance = 0.03;
 
         // This task is for functionality that needs to be executed in an ordered, periodic, fashion. For example, getting the lift target and executing pid movement
         pros::Task *periodic_task = nullptr;
@@ -53,8 +54,10 @@ class LiftSubsystem {
         void applyPidControl(){
             const auto pid_target = this->getTarget();// read the target value
             if (pid_target.has_value()){    // if no target exists, the lift can be freed up
-                const auto control_output = pid.update(pid_target.value() - this->position.load());
-                motor.move(control_output); // apply the pid output
+                const auto error = pid_target.value() - this->position.load();
+                if(this->isInTolerance(error)){
+                    motor.move(pid.update(error)); // apply the pid output  
+                }
             }
         }
 
@@ -91,8 +94,21 @@ class LiftSubsystem {
             return value;
         }
 
-        void setTarget(std::optional<double> value) {
+        bool isInTolerance(double error){
+            return fabs(error) >= response_tolerance;
+        }
+
+        void waitUntilSettled(){
+            const auto target_val = getTarget();
+            if (!target_val.has_value()) return;
+            while (!isInTolerance(target_val.value() - position.load())){
+                pros::delay(10);
+            }
+        }
+
+        void setTarget(std::optional<double> value, double tolerance = 0.03) {
             target_mutex.take();
+            this->response_tolerance = tolerance;
             if (target != value) { 
                 pid.reset();
                 if (1 < value) value = 0;

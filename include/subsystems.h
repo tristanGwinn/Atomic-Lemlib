@@ -90,10 +90,10 @@ lemlib::Chassis chassis(
 pros::MotorGroup lift_motors({20, -21}, pros::MotorGearset::red);
 
 // lift rotational sensor
-pros::Rotation lift_sensor(11); // resting position is about 50 degrees below level.
+pros::Rotation lift_sensor(11); // resting position is about ~50 degrees below level.
 
-// lift PID object
-lemlib::PID lift_pid(100.0, 0.0, 0.0);
+// lift PID object (THIS COULD BE TUNED BETTER, I DIDN'T HAVE MUCH TIME)
+lemlib::PID lift_pid(502, 7.5, 1850, 0.10);  // kp of about 127 would result in maximum response at maximum error; 450 is max response at 0.104 percent error
 
 // lift subsystem object
 LiftSubsystem lift(
@@ -117,6 +117,10 @@ pros::Distance front_dist(12);
 pros::Distance back_dist(6);
 pros::Distance left_dist(5);
 pros::Distance right_dist(17);
+
+// wedges
+pros::adi::DigitalOut wedge1('A', false);
+pros::adi::DigitalOut wedge2('B', false);
 
 // run the subsystem periodic tasks
 void intitalize_subsystem_periodics(void){
