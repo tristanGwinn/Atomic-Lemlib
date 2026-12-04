@@ -114,8 +114,10 @@ void autonomous() {
 
     
     chassis.moveToPoint(-24, 70, 2000);
+    //drive to wall stack
     chassis.turnToHeading(-75,3000);
-    chassis.moveToPoint(-8, 52, 2000, {.forwards = false});
+    chassis.moveToPoint(-8, 53, 2000, {.forwards = false});
+    //drive to turn to goal
     //pros::Task liftTask([]{
        // lift_motors.move(127);
       //  pros::delay(700);
@@ -125,73 +127,131 @@ void autonomous() {
     chassis.turnToHeading(-90,3000);
     chassis.waitUntilDone();
                   // (error in mm) * cos( theta * )
-    chassis.setPose((494-(right_dist.get_distance()+11.43)*std::cos((chassis.getPose().theta-270)*std::acos(-1)/180))*-0.0393701,chassis.getPose().y, chassis.getPose().theta);
-    chassis.moveToPose(-13,52,270 ,2000, { .horizontalDrift = 2, .lead = 0.45, .minSpeed = 70,.earlyExitRange = 8});
-    chassis.moveToPoint(-18, 52, 2000, {.maxSpeed = 40});
+    chassis.setPose(chassis.getPose().x,70.5-right_dist.get()*0.0393701-4.5,chassis.getPose().theta);
+    chassis.moveToPose(-18,48,270 ,2000, {.horizontalDrift = 2, .lead = 0.45, .minSpeed = 60});
+    //drive to goal
     pros::delay(600);
     claw_motor.move(-127);
     pros::delay(200);
     //chassis.moveToPose(-12, 67, 180, 2000, {.forwards = false,});
-    chassis.moveToPoint(-5, 52, 2000, {.forwards = false});
+    chassis.moveToPoint(-5, 48, 2000, {.forwards = false});
+    //drive to turn to toggle
     pros::Task liftTask2([]{
         //lift_motors.move(127);
         //pros::delay(700);
        // claw_motor.brake();
        // lift_motors.brake();
     });
-    chassis.turnToHeading(175,3000);
+    chassis.turnToHeading(180,3000);
     chassis.waitUntilDone();
-    chassis.setPose(chassis.getPose().x,(417-(front_dist.get_distance()+7.62)*std::cos((chassis.getPose().theta-0)*std::acos(-1)/180))*0.0393701, chassis.getPose().theta);
-    chassis.moveToPose(-5, 72, 0 ,2000, {.forwards = false, .maxSpeed = 60});
+    chassis.setPose(chassis.getPose().x,70.5-back_dist.get()*0.0393701-2,chassis.getPose().theta);
+    chassis.moveToPose(0, 64, 180 ,2000, {.forwards = false, .horizontalDrift = 2, .lead = 0.45, .minSpeed = 60});
+    //drive to toggle
     //pros::delay(350);
     //lift_motors.move(-127);
     //pros::delay(700);
     //lift_motors.brake();
-    chassis.moveToPoint(-9, 60, 2000);
+    chassis.moveToPoint(-5, 59, 2000);
+    //drive off toggle
     chassis.turnToHeading(90,3000);
     chassis.waitUntilDone();
-    chassis.setPose(chassis.getPose().x,(185-(right_dist.get_distance()+11.43)*std::cos((chassis.getPose().theta-270)*std::acos(-1)/180))*0.0393701, chassis.getPose().theta);
-    chassis.moveToPoint(-40, 60, 2000,{.forwards = false, .minSpeed = 70, .earlyExitRange = 8});
-    chassis.moveToPoint(-50, 55, 2000,{.forwards = false, .minSpeed = 70, .earlyExitRange = 25});
+    chassis.setPose(chassis.getPose().x,70.5-left_dist.get()*0.0393701-4.5, chassis.getPose().theta);
+    chassis.moveToPoint(-37, 58, 2000,{.forwards = false, .minSpeed = 50, .earlyExitRange = 8});
+    chassis.moveToPoint(-49.5, 55, 2000,{.forwards = false});
+    //both are driving to turn to matchloader
     claw_motor.move(127);
-    chassis.swingToHeading(0,DriveSide::RIGHT,3000,{ .minSpeed = 70, .earlyExitRange = 25});
-    chassis.moveToPoint(-56, 72, 2000);
+    chassis.swingToHeading(0,DriveSide::RIGHT,3000,{ .minSpeed = 50, .earlyExitRange = 25});
+    //turn to matchloader
+    chassis.moveToPoint(-53.5, 60, 2000);
+    //drive into matchloader
+    /*
     chassis.waitUntilDone();
-    chassis.setPose(-((185-(right_dist.get_distance()+11.43)*std::cos((chassis.getPose().theta-0)*std::acos(-1)/180))*0.0393701),(135-(front_dist.get_distance()+7.62)*std::cos((chassis.getPose().theta-0)*std::acos(-1)/180))*0.0393701, chassis.getPose().theta);
-    chassis.moveToPoint(-60, 38, 2000, {.forwards = false, .maxSpeed = 60});
-    chassis.turnToHeading(120,3000,{ .minSpeed = 70, .earlyExitRange = 25});
+    chassis.setPose((-(70.5-left_dist.get()*0.0393701))-3, 70.5-front_dist.get()*0.0393701-4, chassis.getPose().theta);
+    chassis.moveToPoint(-60, 48, 2000, {.forwards = false, .maxSpeed = 60});
+    //drive to turn to goal (2)
+    chassis.turnToHeading(150,3000,{ .minSpeed = 70, .earlyExitRange = 25});
     pros::Task liftTask3([]{
         //lift_motors.move(127);
         //pros::delay(600);
         //lift_motors.move(0);
        // lift_motors.brake();
     });
-    chassis.moveToPoint(-55, 31, 2000,{ .maxSpeed = 60});
+    chassis.moveToPose(-60, 32, 180, 2000,{.horizontalDrift = 2, .lead = 0.45, .minSpeed = 60 });
+    //drive to goal (2)
     pros::delay(800);
     claw_motor.move(-127);
-    chassis.moveToPoint(-57, 48, 2000,{.forwards = false, .minSpeed = 70, .earlyExitRange = 8});
+    chassis.moveToPoint(-60, 48, 2000,{.forwards = false, .minSpeed = 70, .earlyExitRange = 8});
+    //drive to trun to standing stack 1
     chassis.turnToHeading(90,3000,{ .minSpeed = 70, .earlyExitRange = 25});
-    chassis.moveToPoint(-52, 48, 2000);
+    chassis.moveToPoint(-52, 48, 2000,{ .minSpeed = 70, .earlyExitRange = 6});
+    //drive to standing stack 1
     pros::delay(800);
     claw_motor.move(127);
-    chassis.turnToHeading(180,3000);
+    chassis.turnToHeading(165,3000,{ .minSpeed = 70, .earlyExitRange = 25});
     pros::Task liftTask4([]{
        // lift_motors.move(127);
        // pros::delay(500);
        // lift_motors.move(0);
         //lift_motors.brake();
     });
-    chassis.moveToPoint(-48, 30, 2000);
+    chassis.moveToPose(-48, 32, 180, 2000,{.horizontalDrift = 2, .lead = 0.45, .minSpeed = 60 });
+    //drive to goal (3)
     pros::delay(800);
     claw_motor.move(-127);
     chassis.moveToPoint(-48, 48, 2000, {.forwards = false, .minSpeed = 70, .earlyExitRange = 8});
+    //drive to turn to stack 2
     chassis.turnToHeading(135,3000,{ .minSpeed = 70, .earlyExitRange = 25});
-    chassis.moveToPoint(-24, 24, 2000);
+    chassis.moveToPoint(-27, 27, 2000,{ .minSpeed = 70, .earlyExitRange = 6});
+    //drive to stack 2
     pros::delay(800);
     claw_motor.move(127);
     chassis.turnToHeading(-90,3000);
+    chassis.moveToPose(-40, 24, 90, 2000,{.horizontalDrift = 2, .lead = 0.45, .minSpeed = 60 });
+    pros::delay(800);
+    claw_motor.move(-127);
+    //drive to goal (4)
     
+    pros::delay(800);
+    claw_motor.move(-127);
+    chassis.moveToPoint(-28, 24, 2000, {.forwards = false, .minSpeed = 70, .earlyExitRange = 8});
+    //drive to turn to matchloader (2)
+    chassis.turnToHeading(135,3000,{ .minSpeed = 70, .earlyExitRange = 25});
+    chassis.moveToPoint(-60, 54, 2000,{ .minSpeed = 70, .earlyExitRange = 6});
+    //drive to turn matchloader (2)
+    pros::delay(800);
+    claw_motor.move(-127);
+    chassis.turnToHeading(0,3000,{ .minSpeed = 70, .earlyExitRange = 25});
+    chassis.moveToPoint(-58, 60, 2000);
+    //drive into matchloader (2)
+    chassis.waitUntilDone();
+    chassis.setPose((-(70.5-left_dist.get()*0.0393701))-3, 70.5-front_dist.get()*0.0393701-4, chassis.getPose().theta);
+    chassis.moveToPoint(-60, 48, 2000, {.forwards = false, .maxSpeed = 60, .earlyExitRange = 8});
+    //drive to turn to goal (5)
+    chassis.turnToHeading(150,3000,{ .minSpeed = 70, .earlyExitRange = 25});
+    chassis.moveToPose(-48, 32, 180, 2000,{.horizontalDrift = 2, .lead = 0.45, .minSpeed = 60 });
+    pros::delay(800);
+    claw_motor.move(-127);
+    //drive to goal (5)
+
+    pros::delay(800);
+    claw_motor.move(-127);
+    chassis.moveToPoint(-61, 32, 2000, {.forwards = false, .maxSpeed = 60, .earlyExitRange = 8});
+    //drive to turn to wall pin (2)
+    chassis.swingToHeading(-90,DriveSide::RIGHT,3000);
+    //swings to wall pin (2)
+    chassis.turnToHeading(-135,3000,{ .maxSpeed = 70});
+    chassis.moveToPoint(-48, 42, 2000, {.forwards = false, .maxSpeed = 60, .earlyExitRange = 8});
+    //drive to turn to goal (6)
+    chassis.turnToHeading(-180,3000,{ .maxSpeed = 70});
+    chassis.waitUntilDone();
+    chassis.setPose(-(70.5-right_dist.get()*0.0393701-4.5), chassis.getPose().y, chassis.getPose().theta);
+    chassis.moveToPose(-48, 32, 180, 2000,{.horizontalDrift = 2, .lead = 0.45, .minSpeed = 60});
+    pros::delay(800);
+    claw_motor.move(-127);
+    //drive to goal (6)
+    */
 }
+
 
 void arcadeControl(){
     // get left y and right x positions
@@ -317,14 +377,8 @@ bool wedgeState = false;
 // default op-control code for lemlib
 void opcontrol() {
 
-    lift.setTarget(0.6);
-
-    // lift.waitUntilSettled();
-    // lift.brakeMotors(MOTOR_BRAKE_HOLD);
-
-    while(!lift.isInTolerance()) { pros::delay(20); }
-    
-
+    // lift.setTarget(0.6);
+    // while(!lift.isInTolerance()) { pros::delay(20); }
 
     if(pidTuning) { // VIBE CODED SLOP
         while(true) {
