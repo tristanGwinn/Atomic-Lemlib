@@ -372,18 +372,8 @@ void display() {
  * LATERAL: P: 15, D: 
  */
 
-
-bool wedgeState = false;
-// default op-control code for lemlib
-void opcontrol() {
-
-    // lift.setTarget(0.6);
-    // while(!lift.isInTolerance()) { pros::delay(20); }
-
-    if(pidTuning) { // VIBE CODED SLOP
-        while(true) {
-              bool dirty = true; // draw once at the start
-
+void pidSlopTuner(){
+    bool dirty = true; // draw once at the start
     while (true) {
         // ---- Tuning buttons (new-press = fires once per press, not while held) ----
         if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_UP)) {
@@ -432,12 +422,22 @@ void opcontrol() {
 
         pros::delay(20);
     }
-        }
-    }
-    
+}
 
+bool wedgeState = false;
+// default op-control code for lemlib
+void opcontrol() {
+
+    // LIFT EXAMPLE
+    // lift.setTarget(0.6);
+    // while(!lift.isInTolerance()) { pros::delay(20); }
+
+    if(pidTuning) { pidSlopTuner(); } // VIBE CODED SLOP - David
+
+    // for tuning teleop control stuff
     float lift_pwr = 1.0;
     float claw_pwr = 0.6;
+
     bool claw_open = false;
 
     pros::Task toggle_claw_task([&]() {
@@ -455,7 +455,6 @@ void opcontrol() {
                 }
                 WAIT_UNTIL(!master.get_digital(pros::E_CONTROLLER_DIGITAL_R2));
             }
-
             // delay to save resources
             pros::delay(20);
         }
@@ -466,24 +465,18 @@ void opcontrol() {
         arcadeControl();
 
         // toggle controls
-	    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-            toggle_motor.move(127);
-	    } 
-	    else {
-            toggle_motor.move(0);
-	    } 
+	    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) toggle_motor.move(127);
+	    else toggle_motor.move(0);
 
         // lift controls
-	    if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-    		lift_motors.move(127 * lift_pwr);
-	    }
-    	else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-		    lift_motors.move(-127 * lift_pwr);
-	    }
-        else {
-            lift_motors.move(0);
-            lift_motors.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_BRAKE);
-            lift_motors.brake();
+        if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1))              lift.setPctVel(lift_pwr);	// lift_motors.move(127 * lift_pwr);
+    	else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1))         lift.setPctVel(-lift_pwr);  // lift_motors.move(-127 * lift_pwr);
+        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN))       lift.setTarget(0);
+        else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT))      lift.setTarget(0.2);
+        else if (!lift.getTarget().has_value() || lift.isInTolerance())
+        {
+            lift.setPctVel(0);
+            lift.brakeMotors(MOTOR_BRAKE_BRAKE);
         }
 
         // wedges

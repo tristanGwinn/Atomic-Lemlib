@@ -23,6 +23,8 @@ class LiftSubsystem {
         pros::Mutex error_mutex;
         double error = 0;
 
+        std::optional<float> pctVel = 0;       
+
         pros::Mutex target_mutex;
         std::optional<double> target{std::nullopt};
         float response_tolerance = 0.035;
@@ -114,13 +116,14 @@ class LiftSubsystem {
 
         void setTarget(std::optional<double> value, double tolerance = 0.03) {
             target_mutex.take();
-            this->response_tolerance = tolerance;
             if (target != value) { 
                 pid.reset();
                 if (1 < value) value = 0;
                 this->target = ( value > 1.0 ? 1.0 : value);
             }
+            this->response_tolerance = tolerance;
             target_mutex.give();
+            pctVel = std::nullopt;
         }
 
         void removeTarget(){
@@ -129,7 +132,11 @@ class LiftSubsystem {
 
         void setPctVel(double pct) {
             if (getTarget().has_value()) this->removeTarget();
+            if (this->pctVel.value() == pct) return; 
             motor.move(pct);
+            
+            if (fabs(pct) > 1) pct /= fabs(pct);
+            pctVel = pct;
         }
 
         void brakeMotors(pros::motor_brake_mode_e brake_mode) {
