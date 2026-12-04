@@ -23,7 +23,7 @@ class LiftSubsystem {
         pros::Mutex error_mutex;
         double error = 0;
 
-        std::optional<float> pctVel = 0;       
+        std::atomic<double> pctVel = 0;       
 
         pros::Mutex target_mutex;
         std::optional<double> target{std::nullopt};
@@ -62,8 +62,11 @@ class LiftSubsystem {
                 error_mutex.take();
 
                 error = pid_target.value() - this->position.load();
-                if (fabs(error) >= response_tolerance * 0.8)
-                    motor.move(pid.update(error)); // apply the pid output  
+                if (fabs(error) >= response_tolerance * 0.8) {
+                    const auto output = pid.update(error);
+                    motor.move(output); // apply the pid output
+                    pctVel.store((fabs(output) > 1) ? fabs(output) : output); 
+                }
                 else {
                     motor.set_brake_mode(MOTOR_BRAKE_HOLD);
                     motor.move(0);
@@ -100,6 +103,10 @@ class LiftSubsystem {
             return position.load();
         }
 
+        double getPct(){
+            return pctVel.load();
+        }
+
         std::optional<double> getTarget() {
             target_mutex.take();
             auto value = target;
@@ -122,8 +129,8 @@ class LiftSubsystem {
                 this->target = ( value > 1.0 ? 1.0 : value);
             }
             this->response_tolerance = tolerance;
+            pctVel.store(0);
             target_mutex.give();
-            pctVel = std::nullopt;
         }
 
         void removeTarget(){
@@ -131,12 +138,13 @@ class LiftSubsystem {
         }
 
         void setPctVel(double pct) {
-            if (getTarget().has_value()) this->removeTarget();
-            if (this->pctVel.value() == pct) return; 
-            motor.move(pct);
+            if (pctVel.load() == pct) return; 
+            motor.move(127 * pct);
             
             if (fabs(pct) > 1) pct /= fabs(pct);
-            pctVel = pct;
+            pctVel.store(pct);
+
+            if (this->getTarget().has_value()) this->removeTarget();
         }
 
         void brakeMotors(pros::motor_brake_mode_e brake_mode) {
