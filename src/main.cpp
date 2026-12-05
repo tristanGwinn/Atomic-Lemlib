@@ -125,32 +125,32 @@ chassis.setPose(-9.5,-10,90);
     claw_motor.move(127);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(7, 53, 750, {.maxSpeed = 80});
+    chassis.moveToPoint(7, 53, 750, {.maxSpeed = 60});
     chassis.waitUntilDone();
     pros::c::delay(250);
     chassis.moveToPoint(18, 39, 750, {.forwards = false});
     lift.setTarget(0.15);
-    chassis.turnToPoint(22, 14, 750);
-    chassis.moveToPoint(22, 14, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(24, 14, 750);
+    chassis.moveToPoint(24, 14, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
     claw_motor.move(-127);
 
 //Matchload 2
-    chassis.moveToPoint(7, 30, 750, {.forwards = false});
-    chassis.turnToHeading(0, 1000, {.minSpeed = 40});
+    chassis.moveToPoint(6, 30, 750, {.forwards = false});
+    chassis.turnToHeading(-5, 1000);
     claw_motor.move(127);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(7, 57, 750, {.maxSpeed = 80});
+    chassis.moveToPoint(7, 53, 750, {.maxSpeed = 60});
     chassis.waitUntilDone();
     pros::c::delay(250);
     chassis.moveToPoint(18, 39, 750, {.forwards = false});
     pros::c::delay(250);
     lift.setTarget(0.25);
-    chassis.turnToPoint(22, 14, 750);
-    chassis.moveToPoint(20, 14, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(24, 14, 750);
+    chassis.moveToPoint(24, 14, 1000, {.earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
@@ -158,19 +158,19 @@ chassis.setPose(-9.5,-10,90);
 
 
     //Matchload 3
-    chassis.moveToPoint(7, 30, 750, {.forwards = false});
-    chassis.turnToHeading(0, 1000, {.minSpeed = 40});
+    chassis.moveToPoint(6, 30, 750, {.forwards = false});
+    chassis.turnToHeading(-5, 1000);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(7, 57, 750, {.maxSpeed = 80});
+    chassis.moveToPoint(7, 53, 750, {.maxSpeed = 60});
     claw_motor.move(127);
     chassis.waitUntilDone();
     pros::c::delay(250);
     chassis.moveToPoint(18, 39, 750, {.forwards = false});
     pros::c::delay(250);
     lift.setTarget(0.5);
-    chassis.turnToPoint(22, 14, 750);
-    chassis.moveToPoint(20, 14, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(24, 14, 750);
+    chassis.moveToPoint(24, 14, 1000, {.maxSpeed = 80, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
@@ -181,19 +181,19 @@ chassis.setPose(-9.5,-10,90);
 
 
     //Matchload 4
-    chassis.moveToPoint(7, 30, 750, {.forwards = false});
-    chassis.turnToHeading(0, 1000, {.minSpeed = 40});
+    chassis.moveToPoint(6, 30, 750, {.forwards = false});
+    chassis.turnToHeading(-5, 1000);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(7, 57, 750, {.maxSpeed = 80});
+    chassis.moveToPoint(7, 53, 750, {.maxSpeed = 60});
     claw_motor.move(127);
     chassis.waitUntilDone();
     pros::c::delay(250);
     chassis.moveToPoint(18, 39, 750, {.forwards = false});
     pros::c::delay(250);
     lift.setTarget(0.75);
-    chassis.turnToPoint(22, 14, 750);
-    chassis.moveToPoint(20, 14, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(24, 14, 750);
+    chassis.moveToPoint(24, 14, 1250, {.maxSpeed = 70, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
@@ -203,25 +203,26 @@ chassis.setPose(-9.5,-10,90);
 
 
     //Matchload 5
-    chassis.moveToPoint(7, 30, 750, {.forwards = false});
-    chassis.turnToHeading(0, 1000, {.minSpeed = 40});
+    chassis.moveToPoint(6, 30, 750, {.forwards = false});
+    chassis.turnToHeading(-5, 1000);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(7, 57, 750, {.maxSpeed = 80});
+    chassis.moveToPoint(7, 53, 750, {.maxSpeed = 60});
     claw_motor.move(127);
     chassis.waitUntilDone();
     pros::c::delay(250);
     chassis.moveToPoint(18, 39, 750, {.forwards = false});
     pros::c::delay(250);
     lift.setTarget(0.9);
-    chassis.turnToPoint(22, 14, 750);
-    chassis.moveToPoint(20, 14, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(24, 14, 750);
+    chassis.moveToPoint(24, 14, 1250, {.maxSpeed = 60, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
     claw_motor.move(-127);
     chassis.waitUntilDone();
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
+
 // Get Wall Pin
 
     /*
