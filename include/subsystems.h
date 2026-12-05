@@ -19,18 +19,18 @@ pros::MotorGroup right_motor_group({9, 8, 19}, pros::MotorGearset::blue);   // r
 lemlib::Drivetrain drivetrain(&left_motor_group,
                               &right_motor_group,
                               11.25,
-                              lemlib::Omniwheel::NEW_275,
+                              2.702205,
                               450,
                               2
 );
 
 // tracking wheel setup
-pros::Rotation horizontal_rotational(15);
+pros::Rotation horizontal_rotational(-15);
 
 lemlib::TrackingWheel horizontal_tracker(
                                 &horizontal_rotational,     // tracking port
-                                lemlib::Omniwheel::NEW_275,   // diameter
-                                -0.188                      // offset
+                                2.6873975,   // diameter
+                                0                     // offset
                             );
 
 // pros::Rotation vertical_rotational(16);
