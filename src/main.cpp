@@ -77,7 +77,8 @@ void far_auto() {
     pros::delay(500);
 
     // Get Wall Pin (First)
-    chassis.moveToPoint(1.75, 6, 750);
+    chassis.turnToPoint(7.0, 6.0, 750);
+    chassis.moveToPoint(2.5, 4.5, 750);
     chassis.swingToHeading(0, lemlib::DriveSide::LEFT, 500, {.minSpeed = 127});
 
     chassis.turnToPoint(-13, -6, 750, {.forwards = false});
@@ -85,8 +86,8 @@ void far_auto() {
     chassis.moveToPoint(-11, -7, 750, {.forwards =  false});
 
     // Score First Pin
-    chassis.turnToPoint(0, -10, 750);
-    chassis.moveToPoint(0, -9.7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(0, -7, 750);
+    chassis.moveToPoint(0, -7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(500);
@@ -100,13 +101,12 @@ void far_auto() {
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(500);
-
     chassis.moveToPoint(-12, -5.0, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1});
 
     // Get Wall Pin (Second)
-    chassis.turnToPoint(-33.5, 1.2, 750);
+    chassis.turnToPoint(-31.6, -0.25, 750);
     claw_motor.move(127);
-    chassis.moveToPoint(-33.5, 1.2, 750, {}, false);
+    chassis.moveToPoint(-31.6, -0.25, 750, {}, false);
     pros::delay(500);   // wait a lil before grabbing
     chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127}, false);
     pros::delay(200);   // wait a lil before leaving
@@ -114,12 +114,12 @@ void far_auto() {
     // Score Second Pin
     chassis.turnToPoint(-13, -13, 750, {.forwards = false});
     lift.setTarget(0.5);
-    chassis.moveToPoint(-13, -13, 750, {.forwards = false}); // back out
+    chassis.moveToPoint(-13, -7, 750, {.forwards = false}); // back out
 
-    chassis.turnToPoint(0, -13, 750);
-    chassis.moveToPoint(0, -13, 1000, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
-    lift.setPctVel(-1.0);  // drop that ho
+    chassis.turnToPoint(0, -6, 750);
+    chassis.moveToPoint(0, -6, 1000, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
     pros::delay(100);
+    lift.setPctVel(-0.8);  // drop that ho
     claw_motor.move(-127);
     lift.setTarget(0);
 }
@@ -139,7 +139,8 @@ void modified_far_auto(){
     pros::delay(500);
 
     // Get Wall Pin (First)
-    chassis.moveToPoint(1.75, 6, 750);
+    chassis.turnToPoint(7.0, 6.0, 750);
+    chassis.moveToPoint(2.5, 4.5, 750);
     chassis.swingToHeading(0, lemlib::DriveSide::LEFT, 500, {.minSpeed = 127});
 
     chassis.turnToPoint(-13, -6, 750, {.forwards = false});
@@ -147,8 +148,8 @@ void modified_far_auto(){
     chassis.moveToPoint(-11, -7, 750, {.forwards =  false});
 
     // Score First Pin
-    chassis.turnToPoint(0, -10, 750);
-    chassis.moveToPoint(0, -9.7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(0, -7, 750);
+    chassis.moveToPoint(0, -7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(500);
@@ -162,28 +163,26 @@ void modified_far_auto(){
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(500);
-
     chassis.moveToPoint(-12, -5.0, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1});
 
     // Get Wall Pin (Second)
-    chassis.turnToPoint(-33.5, 1.2, 750);
+    chassis.turnToPoint(-31.6, -0.25, 750);
     claw_motor.move(127);
-    chassis.moveToPoint(-33.5, 1.2, 750, {}, false);
+    chassis.moveToPoint(-31.6, -0.25, 750, {}, false);
     pros::delay(500);   // wait a lil before grabbing
     chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127}, false);
     pros::delay(200);   // wait a lil before leaving
 
     // Score Second Pin (ON BLACK GOAL)
-    chassis.turnToPoint(-13, -13, 750, {.forwards = false});
+    chassis.turnToPoint(-15, -12, 750, {.forwards = false});
     lift.setTarget(0.5);
-    chassis.moveToPoint(-13, -13, 750, {.forwards = false}); // back out
+    chassis.moveToPoint(-16, -8, 750, {.forwards = false}); // back out
 
-    chassis.turnToPoint(-40, -13, 750);
-    chassis.moveToPoint(-40, -13, 1000, {.minSpeed = 40, .earlyExitRange = 1});  // move to score
-    pros::delay(250);
-    lift.setPctVel(-1.0);  // drop that ho
+    chassis.turnToPoint(-40, -8, 750);
+    chassis.moveToPoint(-40, -8, 1000, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
     pros::delay(100);
-    claw_motor.move(-127);
+    lift.setPctVel(-0.8);  // drop that ho
+    claw_motor.move(0.5);
     lift.setTarget(0);
 
 }
@@ -220,7 +219,7 @@ void common_auto() {
     chassis.moveToPoint(0, -8.8, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
-    pros::delay(300);
+    pros::delay(400);
     claw_motor.move(-127);
 
     // Flip Toggle
@@ -229,7 +228,7 @@ void common_auto() {
     // chassis.turnToPoint(16, 11.5, 750, {.forwards = false});
     // chassis.turnToHeading(-150, 600);
     chassis.swingToHeading(-150, lemlib::DriveSide::RIGHT, 650, {.minSpeed = 70});
-    chassis.moveToPoint(13, 14, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});    // the robot LOVES to drift here!!!
+    chassis.moveToPoint(19, 14, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});    // the robot LOVES to drift here!!!
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(200);
@@ -412,8 +411,8 @@ void skills_auto() {
 
 void autonomous() {
     // common_auto();  // near side
-    // far_auto();
-    modified_far_auto(); 
+    far_auto();
+    // modified_far_auto(); 
     // skills_auto();
 
     // for testing
@@ -431,13 +430,13 @@ void opArcadeControl() {
     chassis.arcade(leftY, rightX);
 }
 
-float lift_pwr = 1.0;
+// float lift_pwr = 1.0;
 void opLiftControls() {
     // lift controls
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1))
-        lift.setPctVel(lift_pwr);
+        lift.setPctVel(1.0);
     else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_L1))
-        lift.setPctVel(-lift_pwr);
+        lift.setPctVel(-0.7);
     else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN))
         lift.setTarget(0);
     else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT))
@@ -448,7 +447,6 @@ void opLiftControls() {
         lift.brakeMotors(MOTOR_BRAKE_HOLD);
     }
 }
-
 
 void liftDemo() {
     WAIT_UNTIL(master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT));
