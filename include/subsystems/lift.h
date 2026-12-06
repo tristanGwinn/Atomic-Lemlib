@@ -5,15 +5,13 @@
 
 #include "lemlib/api.hpp" // IWYU pragma: keep
 
-// #include <mutex>
-
 // This is a subsystem class for the cascade lift
 class LiftSubsystem {
     private:
         pros::v5::MotorGroup &motor;
         pros::Rotation &rotation_sensor;
         lemlib::PID &pid;
-        
+
         // the absolute angle starting position, relative to horizontal, in degrees
         double angle_offset;
 
@@ -28,9 +26,6 @@ class LiftSubsystem {
         pros::Mutex target_mutex;
         std::optional<double> target{std::nullopt};
         float response_tolerance = 0.035;
-
-        // This task is for functionality that needs to be executed in an ordered, periodic, fashion. For example, getting the lift target and executing pid movement
-        pros::Task *periodic_task = nullptr;
 
         void trackPosition(){
             // the position of the lift as a percentage of the maximum height can be found with
@@ -85,27 +80,15 @@ class LiftSubsystem {
             rotation_sensor.reset_position();
         }
 
-        // doing this bcs atomics and mutexes confuse the everloving shit out of me
+        // This task is for functionality that needs to be executed periodically.
         void periodic(){    
-            if (periodic_task == nullptr) {     // only create task if it doesn't exist
-            periodic_task = new pros::Task {[=] {
-                while(1){
-                    this->trackPosition();
-                    if(!pros::competition::is_disabled()) this->applyPidControl();
-                
-                    pros::delay(10);    // save resources
-                }
-            }};
-            }
+            this->trackPosition();
+            if(!pros::competition::is_disabled()) this->applyPidControl();
         }
 
-        double getPosition() {
-            return position.load();
-        }
+        double getPosition() { return position.load(); }
 
-        double getPct(){
-            return pctVel.load();
-        }
+        double getPct() { return pctVel.load(); }
 
         std::optional<double> getTarget() {
             target_mutex.take();
@@ -133,9 +116,7 @@ class LiftSubsystem {
             target_mutex.give();
         }
 
-        void removeTarget(){
-            this->setTarget(std::nullopt);
-        }
+        void removeTarget() { this->setTarget(std::nullopt); }
 
         void setPctVel(double pct) {
             if (this->getTarget().has_value()) this->removeTarget();    // remove the pesky pid target
