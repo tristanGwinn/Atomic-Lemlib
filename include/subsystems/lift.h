@@ -138,13 +138,13 @@ class LiftSubsystem {
         }
 
         void setPctVel(double pct) {
-            if (pctVel.load() == pct) return; 
+            if (this->getTarget().has_value()) this->removeTarget();    // remove the pesky pid target
+
+            if (pctVel.load() == pct) return; // ignore if this value is already set
             motor.move(127 * pct);
             
             if (fabs(pct) > 1) pct /= fabs(pct);
             pctVel.store(pct);
-
-            if (this->getTarget().has_value()) this->removeTarget();
         }
 
         void brakeMotors(pros::motor_brake_mode_e brake_mode) {

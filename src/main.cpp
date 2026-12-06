@@ -41,85 +41,141 @@ void disabled() {}
 
 void competition_initialize() {}
 
-void autonomous()
-{
-// Intialize
-    //chassis.setPose(0,0,-29);
+// far side autonomous routine. begins same as common auton (reflected over y-axis), but changes after toggle flip.
+void far_auto(){
+    // Intialize
+    chassis.setPose(0, 0, 29);
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
-    /*
+    
     claw_motor.move(127);
 
-// Score Pin
+    // Score Pin
     lift.setTarget(0.15);
     pros::c::delay(375);
     lift.setTarget(0);
     pros::c::delay(500);
 
+    // Get Wall Pin (First)
+    chassis.moveToPoint(1.75, 6, 750);
+    chassis.swingToHeading(0, lemlib::DriveSide::LEFT, 500, {.minSpeed = 127});
 
-// Get Wall Pin
+    chassis.turnToPoint(-13, -6, 750, {.forwards = false});
+    lift.setTarget(0.25);
+    chassis.moveToPoint(-11, -7, 750, {.forwards =  false});
+
+    // Score First Pin
+    chassis.turnToPoint(0, -9, 750);
+    chassis.moveToPoint(0, -8.8, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.waitUntilDone();
+    lift.setTarget(0);
+    pros::c::delay(500);
+    claw_motor.move(-127);
+
+    // Flip Toggle
+    chassis.moveToPoint(-11, -3, 750, {.forwards = false});
+    lift.setTarget(0.25);
+    chassis.turnToPoint(-12, 10.5, 750, {.forwards = false});
+    chassis.moveToPoint(-12, 10.5, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});
+    chassis.waitUntilDone();
+    lift.setTarget(0);
+    pros::c::delay(500);
+
+    chassis.moveToPoint(-15, 0.0, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1});
+
+    // Get Wall Pin (Second)
+    chassis.turnToPoint(-42, 9, 750);
+    chassis.moveToPoint(-42, 9, 750);
+
+    chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127});
+
+    // Score Second Pin
+
+}
+
+// near side (common) autonomous routine. run before skills function, 3 pins + preload = net 4
+void common_auto(){
+    // Intialize
+    chassis.setPose(0,0,-29);
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+    
+    claw_motor.move(127);
+
+    // Score Pin
+    lift.setTarget(0.15);
+    pros::c::delay(375);
+    lift.setTarget(0);
+    pros::c::delay(500);
+
+    // Get Wall Pin
     chassis.moveToPoint(-1, 6, 750);
     chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127});
 
-    chassis.turnToPoint(12, -6, 750, {.forwards = false});
+    chassis.turnToPoint(13, -6, 750, {.forwards = false});
     lift.setTarget(0.25);
-    chassis.moveToPoint(10, -7, 750, {.forwards =  false});
+    chassis.moveToPoint(11, -7, 750, {.forwards =  false});
 
-// Score First Pin
+    // Score First Pin
     chassis.turnToPoint(0, -9, 750);
-    chassis.moveToPoint(0, -9, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.moveToPoint(0, -8.8, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
     claw_motor.move(-127);
 
-// Flip Toggle
+    // Flip Toggle
     chassis.moveToPoint(11, -3, 750, {.forwards = false});
     lift.setTarget(0.25);
-    chassis.turnToPoint(15, 10, 750, {.forwards = false});
-    chassis.moveToPoint(15, 10, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(15, 10.5, 750, {.forwards = false});
+    chassis.moveToPoint(15, 10.5, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
 
-// Secnd Pin
-    chassis.moveToPoint(15, -10, 750);
-    chassis.turnToPoint(4, -24.5, 750);
-    chassis.moveToPoint(4, -24.5, 750, {.maxSpeed = 100});
+    // Secnd Pin
+    chassis.moveToPoint(12.0, -13.5, 750);
+    chassis.turnToPoint(4.8, -28.2, 750);
+    chassis.moveToPoint(4.8, -28.2, 750, {.maxSpeed = 100}); //
     chassis.waitUntilDone();
     claw_motor.move(127);
     pros::c::delay(250);
 
-// Score Second Pin
+    // Score Second Pin
     lift.setTarget(0.5);
-    chassis.turnToPoint(-4, -13, 750);
+    chassis.turnToPoint(-1, -12, 750);
     //chassis.swingToPoint(-4, -14, lemlib::DriveSide::RIGHT, 750);
-    chassis.moveToPoint(-4, -13, 1000, {.maxSpeed = 50, .earlyExitRange = 1});
+    chassis.moveToPoint(-1, -13, 1000, {.maxSpeed = 50, .earlyExitRange = 1.5});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::c::delay(500);
     claw_motor.move(-127);
 
-// Pick Up Third Pin
-    chassis.moveToPoint(-6, -25, 750, {.forwards = false});
+    // Pick Up Third Pin
+    chassis.moveToPoint(-12.0, -19.75, 750, {.forwards = false});
     lift.setTarget(0);
-    chassis.turnToPoint(-21.5, -16, 750);
-    chassis.moveToPoint(-21.5, -16, 1000, {.maxSpeed = 100});
+    chassis.turnToPoint(-26.5, -11.0, 750);
+    chassis.moveToPoint(-26.5, -11.0, 1000, {.maxSpeed = 100});
     chassis.waitUntilDone();
     claw_motor.move(127);
     pros::c::delay(250);
 
-// Score Third Pin
+    // Score Third Pin
     lift.setTarget(0.75);
-    chassis.turnToPoint(-9.5, -10, 750);
-    chassis.moveToPoint(-9.5, -10, 1000, {.maxSpeed = 50, .earlyExitRange = 1});
+    chassis.turnToPoint(-8.7, -4.0, 750);
+    chassis.moveToPoint(-8.7, -4.0, 1000, {.maxSpeed = 50, .earlyExitRange = 1});
     chassis.waitUntilDone();
-    lift.setTarget(0);
-    pros::c::delay(500);
+    lift.setPctVel(-0.7);
+    pros::c::delay(300);
     claw_motor.move(-127);
-    */
+    lift.setTarget(0);
 
-// Go To Matchload
-chassis.setPose(-9.5,-10,90);
+}
+
+// skills autonomous routine. this is a continuation of the common (near) autonomous.
+void skills_auto(){
+    common_auto();
+    // chassis.setPose(-9.5,-10,90);    // for testing
+
+    // Go To Matchload
     chassis.moveToPoint(-42, -8, 1000, {.forwards = false});
     chassis.turnToHeading(0, 1000, {.minSpeed = 40});
     claw_motor.move(127);
@@ -137,7 +193,7 @@ chassis.setPose(-9.5,-10,90);
     pros::c::delay(500);
     claw_motor.move(-127);
 
-//Matchload 2
+    //Matchload 2
     chassis.moveToPoint(6, 30, 750, {.forwards = false});
     chassis.turnToHeading(-5, 1000);
     claw_motor.move(127);
@@ -177,8 +233,6 @@ chassis.setPose(-9.5,-10,90);
     claw_motor.move(-127);
     chassis.waitUntilDone();
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
-
-
 
     //Matchload 4
     chassis.moveToPoint(6, 30, 750, {.forwards = false});
@@ -220,10 +274,24 @@ chassis.setPose(-9.5,-10,90);
     lift.setTarget(0);
     pros::c::delay(500);
     claw_motor.move(-127);
+
+}
+
+void autonomous()
+{
+    // common_auto();
+    far_auto();
+    // skills_auto();
+
+    // for testing
     chassis.waitUntilDone();
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
 
-// Get Wall Pin
+
+
+    // I think the stuff below this point is mostly just junk...
+
+    // Get Wall Pin
 
     /*
     chassis.setPose(0, 0, 0);
@@ -235,14 +303,14 @@ chassis.setPose(-9.5,-10,90);
     //lift_motors.move(100);
     chassis.moveToPoint(10,-2, 1000, {.forwards=false, .earlyExitRange = 3});
 
-/*
+    /*
     pros::Task liftTask([]{
         lift_motors.move(127);
         pros::delay(1000);
         lift_motors.move(0);
         lift_motors.brake();
     });
-*/
+    */
     /*
         chassis.turnToHeading(-105, 500);
         lift_motors.move(100);
@@ -288,12 +356,13 @@ chassis.setPose(-9.5,-10,90);
     chassis.setPose(-18, 60, -30);
     claw_motor.move(127);
 
-   // chassis.moveToPoint(-24, 60, 2000, {.maxSpeed = 70});
+    // chassis.moveToPoint(-24, 60, 2000, {.maxSpeed = 70});
     // drive to wall stack
-  //  chassis.swingToHeading(0, DriveSide::RIGHT, 800);
-  //  chassis.waitUntilDone();
-        lift.setTarget(0.3);
- //   chassis.turnToHeading(-60, 3000);
+    //  chassis.swingToHeading(0, DriveSide::RIGHT, 800);
+    //  chassis.waitUntilDone();    
+    lift.setTarget(0.3);
+    //   chassis.turnToHeading(-60, 3000);
+    
     chassis.moveToPoint(-2, 51, 2000, {.forwards = false, .maxSpeed = 70});
     // drive to turn to goal
     chassis.turnToHeading(-90, 3000);
@@ -449,18 +518,6 @@ chassis.setPose(-9.5,-10,90);
    
 }
 
-void arcadeControl()
-{
-    // get left y and right x positions
-    int leftY = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
-    int rightX = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
-
-    // move the robot
-    chassis.arcade(leftY, rightX);
-}
-
-
-
 /*
  * CONTROLS
  *   UP / DOWN    : increase / decrease the selected gain by the current step
@@ -474,23 +531,28 @@ void arcadeControl()
  * LATERAL: P: 15, D:
  */
 
+void arcadeControl()
+{
+    // get left y and right x positions
+    int leftY = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+    int rightX = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+
+    // move the robot
+    chassis.arcade(leftY, rightX);
+}
+
 bool wedgeState = false;
 // default op-control code for lemlib
 void opcontrol()
 {
-
-    // LIFT EXAMPLE
-    // lift.setTarget(0.6);
-    // while(!lift.isInTolerance()) { pros::delay(20); }
-
     // for tuning teleop control stuff
     float lift_pwr = 1.0;
     float claw_pwr = 0.6;
 
     bool claw_open = false;
 
-    pros::Task toggle_claw_task([&]()
-                                {
+    // TODO: make this not be a thread
+    pros::Task toggle_claw_task([&]() {
         while (true) {
             // toggle claw open-closed
             if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
@@ -507,7 +569,10 @@ void opcontrol()
             }
             // delay to save resources
             pros::delay(20);
-        } });
+        }  });
+
+    // remove leftovers from autonomous control
+    lift.removeTarget();
 
     // loop forever
     while (true)
