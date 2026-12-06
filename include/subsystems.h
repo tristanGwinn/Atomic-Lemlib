@@ -93,7 +93,7 @@ pros::MotorGroup lift_motors({20, -21}, pros::MotorGearset::red);
 pros::Rotation lift_sensor(11); // resting position is about ~50 degrees below level.
 
 // lift PID object (THIS COULD BE TUNED BETTER, I DIDN'T HAVE MUCH TIME)
-lemlib::PID lift_pid(502, 7.5, 1850, 0.10);  // kp of about 127 would result in maximum response at maximum error; 450 is max response at 0.104 percent error
+lemlib::PID lift_pid(502, 7.5, 1850, 0.10, true);  // kp of about 127 would result in maximum response at maximum error; 450 is max response at 0.104 percent error
 
 // lift subsystem object
 LiftSubsystem lift(

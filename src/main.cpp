@@ -319,6 +319,8 @@ void opArcadeControl()
     chassis.arcade(leftY, rightX);
 }
 
+
+float lift_pwr = 1.0;
 void opLiftControls(){
     // lift controls
     if (master.get_digital(pros::E_CONTROLLER_DIGITAL_R1))
@@ -328,16 +330,14 @@ void opLiftControls(){
     else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_DOWN))
         lift.setTarget(0);
     else if (master.get_digital(pros::E_CONTROLLER_DIGITAL_RIGHT))
-        lift.setTarget(0.2);
-    else if (!lift.getTarget().has_value() || lift.isInTolerance())
+        lift.setTarget(0.11);
+    else if (!lift.getTarget().has_value())
     {
         lift.setPctVel(0);
         lift.brakeMotors(MOTOR_BRAKE_BRAKE);
     }
 }
 
-// for tuning teleop control stuff
-float lift_pwr = 1.0;
 float claw_pwr = 0.6;
 
 bool wedgeState = false;

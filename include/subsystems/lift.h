@@ -25,7 +25,7 @@ class LiftSubsystem {
 
         pros::Mutex target_mutex;
         std::optional<double> target{std::nullopt};
-        float response_tolerance = 0.035;
+        float response_tolerance = 0;
 
         void trackPosition(){
             // the position of the lift as a percentage of the maximum height can be found with
@@ -57,7 +57,7 @@ class LiftSubsystem {
                 error_mutex.take();
 
                 error = pid_target.value() - this->position.load();
-                if (fabs(error) >= response_tolerance * 0.8) {
+                if (fabs(error) >= response_tolerance) {
                     const auto output = pid.update(error);
                     motor.move(output); // apply the pid output
                     pctVel.store((fabs(output) > 1) ? fabs(output) : output); 
@@ -106,13 +106,12 @@ class LiftSubsystem {
 
         void setTarget(std::optional<double> value, double tolerance = 0.03) {
             target_mutex.take();
-            if (target != value) { 
+            if (!target.has_value() || target.value() != value) { 
                 pid.reset();
                 if (1 < value) value = 0;
                 this->target = ( value > 1.0 ? 1.0 : value);
+                this->response_tolerance = tolerance;
             }
-            this->response_tolerance = tolerance;
-            pctVel.store(0);
             target_mutex.give();
         }
 
