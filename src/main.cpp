@@ -85,8 +85,8 @@ void far_auto() {
     chassis.moveToPoint(-11, -7, 750, {.forwards =  false});
 
     // Score First Pin
-    chassis.turnToPoint(0, -9, 750);
-    chassis.moveToPoint(0, -8.8, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(0, -10, 750);
+    chassis.moveToPoint(0, -9.7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(500);
@@ -104,9 +104,9 @@ void far_auto() {
     chassis.moveToPoint(-12, -5.0, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1});
 
     // Get Wall Pin (Second)
-    chassis.turnToPoint(-34.5, 1.5, 750);
+    chassis.turnToPoint(-33.5, 1.2, 750);
     claw_motor.move(127);
-    chassis.moveToPoint(-34.5, 1.5, 750, {}, false);
+    chassis.moveToPoint(-33.5, 1.2, 750, {}, false);
     pros::delay(500);   // wait a lil before grabbing
     chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127}, false);
     pros::delay(200);   // wait a lil before leaving
@@ -147,8 +147,8 @@ void modified_far_auto(){
     chassis.moveToPoint(-11, -7, 750, {.forwards =  false});
 
     // Score First Pin
-    chassis.turnToPoint(0, -9, 750);
-    chassis.moveToPoint(0, -8.8, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(0, -10, 750);
+    chassis.moveToPoint(0, -9.7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
     pros::delay(500);
@@ -166,9 +166,9 @@ void modified_far_auto(){
     chassis.moveToPoint(-12, -5.0, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1});
 
     // Get Wall Pin (Second)
-    chassis.turnToPoint(-34.5, 1.5, 750);
+    chassis.turnToPoint(-33.5, 1.2, 750);
     claw_motor.move(127);
-    chassis.moveToPoint(-34.5, 1.5, 750, {}, false);
+    chassis.moveToPoint(-33.5, 1.2, 750, {}, false);
     pros::delay(500);   // wait a lil before grabbing
     chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127}, false);
     pros::delay(200);   // wait a lil before leaving
