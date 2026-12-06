@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "Atomic-Lemlib",
+    "project_name": "Near Auto",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -636,7 +636,7 @@
     },
     "upload_options": {
       "icon": "alien",
-      "description": "SLUGGERS! 12-5-26",
+      "description": "SLUGGERS! 12-6-26",
       "slot": 1
     },
     "use_early_access": false

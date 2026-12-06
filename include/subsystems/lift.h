@@ -99,7 +99,7 @@ class LiftSubsystem {
 
         bool isInTolerance(){
             error_mutex.take();
-            float e = error;
+            float e = this->error;
             error_mutex.give();
             return fabs(e) >= response_tolerance;
         }
