@@ -124,15 +124,14 @@ pros::adi::DigitalOut wedge2('B', false);
 
 pros::Task *subsystem_periodics_task = nullptr;
 
-// run the subsystem periodic tasks
+// run the subsystem periodic functions, periodically
 void intitalize_subsystem_periodics(void) {
     if (subsystem_periodics_task != nullptr) return;    // only create task if it doesn't exist
-
     subsystem_periodics_task = new pros::Task {[=] {
         while (true) {
             lift.periodic();
 
-            pros::delay(10);    // save resources
+            pros::delay(10);    // save resources + consistent delay
         } 
     }};
 }
