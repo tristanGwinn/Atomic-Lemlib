@@ -104,6 +104,18 @@ class LiftSubsystem {
             return fabs(e) >= response_tolerance;
         }
 
+        void dropLift(){
+            // we need to figure a specifc control method for dropping the lift and not ruining stacks accidentally
+            /**
+             * Solution Requirements:
+             *  - avoid "slamming" 
+             *  - as fast as possible 
+             *  - not a stupid timing hack
+             *  - someway to check if the system is stuck
+             *  - 
+             */ 
+        }
+
         void setTarget(std::optional<double> value, double tolerance = 0.03) {
             target_mutex.take();
             if (!target.has_value() || target.value() != value) { 

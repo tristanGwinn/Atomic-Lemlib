@@ -16,7 +16,7 @@
 
 
 LV_IMAGE_DECLARE(logo);
-bool logoOnBrain = false;
+const bool logoOnBrain = true;
 
 void initialize() {
     pros::lcd::initialize(); // initialize brain screen
@@ -69,6 +69,9 @@ void competition_initialize() {}
 // TODO: MOVE AUTONOMOUS FUNCTIONS TO A SEPERATE SOURCE FILE
 ///
 
+
+// chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
+
 // far side autonomous routine. begins same as common auton (reflected over y-axis), but changes after toggle flip.
 void far_auto() {
     // Intialize
@@ -81,24 +84,26 @@ void far_auto() {
     lift.setTarget(0.15);
     pros::delay(375);
     lift.setTarget(0);
-    pros::delay(500);
+    pros::delay(430);
 
-    // Get Wall Pin (First)
-    chassis.turnToPoint(3.0, 5.0, 750);
-    chassis.moveToPoint(1.8, 4.25, 750);
+    // Get Wall Pin (First) 
+    // chassis.turnToPoint(3.2, 5.0, 750);
+    chassis.moveToPoint(1.85, 4.15, 750, {.maxSpeed = 70});
     chassis.swingToHeading(0, lemlib::DriveSide::LEFT, 500, {.minSpeed = 127}, false);
 
-    chassis.turnToPoint(-13, -6, 750, {.forwards = false});
-    lift.setTarget(0.25);
-    chassis.moveToPoint(-11, -7, 750, {.forwards =  false});
+    chassis.turnToPoint(-13, -5.15, 750, {.forwards = false, .earlyExitRange = 1.2});
+    lift.setTarget(0.27);
+    chassis.moveToPoint(-11, -4.0, 750, {.forwards =  false});
 
     // Score First Pin
-    chassis.turnToPoint(0, -7, 750);
-    chassis.moveToPoint(0, -7, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.turnToPoint(1, -5.5, 750, {.earlyExitRange = 1});
+    lift.setTarget(0.29);
+    chassis.moveToPoint(1, -4.85, 1000, {.minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
     lift.setTarget(0);
-    pros::delay(500);
+    pros::delay(380);
     claw_motor.move(-127);
+    pros::delay(50);
 
     // Flip Toggle
     chassis.moveToPoint(-11, -3, 750, {.forwards = false});
@@ -106,30 +111,122 @@ void far_auto() {
     chassis.turnToPoint(-12, 10.5, 750, {.forwards = false});
     chassis.moveToPoint(-12, 10.5, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});
     chassis.waitUntilDone();
+    /* UNTESTED
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST); 
+    chassis.tank(-127, -127); pros::delay(20);  // this will help make sure the robot is aligned w/o wheel slip
+    chassis.cancelMotion();*/
+    lift.setPctVel(-0.6);
+    pros::delay(70);
     lift.setTarget(0);
-    pros::delay(500);
-    chassis.moveToPoint(-12, -5.0, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1});
+    pros::delay(480);
+    chassis.moveToPoint(-12, -1.75, 1000, {.forwards = true});
 
     // Get Wall Pin (Second)
-    chassis.turnToPoint(-31.6, -0.75, 750);
+    chassis.turnToPoint(-29, -0.75, 750);
     claw_motor.move(127);
-    chassis.moveToPoint(-30.7, -0.25, 750, {}, false);
+    chassis.moveToPoint(-25, -0.3, 750, {.minSpeed = 10, .earlyExitRange = 1.5});
+    chassis.moveToPoint(-31.75, 0.15, 750, {}, false);
     pros::delay(500);   // wait a lil before grabbing
     chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127}, false);
+    /* UNTESTED
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST); 
+    chassis.tank(90, 90); pros::delay(20);  // this will help make sure the robot gets the pin w/o hella wheel slip
+    chassis.cancelMotion();*/
     pros::delay(200);   // wait a lil before leaving
 
     // Score Second Pin
-    chassis.turnToPoint(-13, -13, 750, {.forwards = false});
+    // chassis.turnToPoint(-13, -3.0, 750, {.forwards = false});
+    chassis.turnToHeading(-74, 750);
     lift.setTarget(0.5);
-    chassis.moveToPoint(-13, -7, 750, {.forwards = false}); // back out
+    chassis.moveToPoint(-20, -8.7, 1000, {.forwards = false}); // back out
 
-    chassis.turnToPoint(0, -6, 750);
-    chassis.moveToPoint(0, -6, 1000, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
+    chassis.turnToPoint(0, -8.7, 1000);
+    chassis.moveToPoint(0, -8.7, 1000, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
     pros::delay(150);
     lift.setPctVel(-0.60);  // drop that ho
     pros::delay(50);
     lift.setTarget(0);
 }
+
+// this is the version that we made for elims that we scapped
+ /*void far_auto() {
+    // Intialize
+    chassis.setPose(0, 1, 29);
+    chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
+    
+    claw_motor.move(127);
+
+    // Score Pin
+    lift.setTarget(0.15);
+    pros::delay(375);
+    lift.setTarget(0);
+    pros::delay(370);
+
+    // Get Wall Pin (First) 
+    // chassis.turnToPoint(3.2, 5.0, 750);
+    chassis.moveToPoint(1.85, 4.15, 750, {.maxSpeed = 70});
+    chassis.swingToHeading(0, lemlib::DriveSide::LEFT, 500, {.minSpeed = 127}, false);
+
+    chassis.turnToPoint(-13, -5.15, 750, {.forwards = false, .earlyExitRange = 1.2});
+    lift.setTarget(0.27);
+    chassis.moveToPoint(-11, -4.0, 750, {.forwards =  false});
+
+    // Score First Pin
+    chassis.turnToPoint(1, -5.5, 750, {.earlyExitRange = 1});
+    lift.setTarget(0.29);
+    chassis.moveToPoint(1, -5.5, 1000, {.minSpeed = 40, .earlyExitRange = 1});
+    chassis.waitUntilDone();
+    lift.setTarget(0);
+    pros::delay(380);
+    claw_motor.move(-127);
+    pros::delay(50);
+
+    // Flip Toggle
+    chassis.moveToPoint(-12, -3.2, 850, {.forwards = false});
+    lift.setTarget(0.25);
+    chassis.turnToHeading(190.0, 350);
+    // chassis.turnToPoint(-12, 10.5, 750, {.forwards = false});
+    chassis.moveToPoint(-10, 11.2, 1250, {.forwards = false, .minSpeed = 20});
+    chassis.waitUntilDone();
+
+    chassis.setPose(chassis.getPose().x, 6, 180);    // this helps to prevent x position winding up from vertical slip
+    chassis.tank(-127, -127, true);
+    lift.setTarget(0);
+    pros::delay(400);
+    chassis.cancelMotion();
+
+    // pose reset
+    chassis.setPose(chassis.getPose().x, 6, 180);    // square up against the toggle wall
+    chassis.moveToPoint(chassis.getPose().x, -11, 1000, {.forwards = true, .minSpeed = 40, .earlyExitRange = 1}, false);
+    chassis.setPose(chassis.getPose().x, 6 - (back_dist.get_distance()/25.4) - 3, chassis.getPose().theta); // sneak in a reset (3 is roughly the back distance offset)
+
+    pros::delay(50);   // let the reset not mess up
+    // chassis.moveToPoint(20.0, -2.75, 750, {}, false);
+
+    // Get Wall Pin (Second)
+    chassis.turnToPoint(-31.6, -0.15, 750);
+    claw_motor.move(127);
+    chassis.moveToPoint(-30.8, -3.2, 750, {.maxSpeed = 78}, false);
+    pros::delay(450);   // wait a lil before grabbing
+    chassis.swingToHeading(0, lemlib::DriveSide::RIGHT, 500, {.minSpeed = 127}, false);
+    pros::delay(100);   // wait a lil before leaving
+    chassis.setPose(-34, 6, chassis.getPose().theta);
+
+    // Score Second Pin
+    // chassis.turnToPoint(-10, -16, 750, {.forwards = false});
+    chassis.turnToHeading(-80, 600);
+    lift.setTarget(0.5);
+    chassis.moveToPoint(-18, -14, 1000, {.forwards = false, .minSpeed = 60, .earlyExitRange = 1.5}); // back out
+
+    // chassis.turnToPoint(0, -18, 750, {.minSpeed = 30, .earlyExitRange = 2.2});
+    chassis.turnToHeading(90, 600);
+    chassis.moveToPoint(1.2, -13, 1100, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
+    pros::delay(100);
+    chassis.tank(45, 45, true); // paranoia, lowkey
+    lift.setPctVel(-0.60);  // drop dat ho
+    pros::delay(50);
+    lift.setTarget(0);
+}*/
 
 // this is a modified version of the regular far side autonomous routine. it scores the final pin of the original on a black goal
 void modified_far_auto() {
@@ -225,7 +322,7 @@ void common_auto() {
     claw_motor.move(-127);
 
     // Flip Toggle
-    chassis.moveToPoint(13, -2, 750, {.forwards = false});
+    chassis.moveToPoint(13, -0.5, 750, {.forwards = false});
     lift.setTarget(0.25);
     // chassis.turnToPoint(16, 11.5, 750, {.forwards = false});
     // chassis.turnToHeading(-150, 600);
@@ -233,14 +330,14 @@ void common_auto() {
     chassis.moveToPoint(20, 9.5, 1000, {.forwards = false, .minSpeed = 40, .earlyExitRange = 1});    // the robot LOVES to drift here!!!
     chassis.waitUntilDone();
     lift.setPctVel(-0.7);
-    pros::delay(100);
+    pros::delay(120);
     lift.setTarget(0);
-    pros::delay(150);
+    pros::delay(220);
 
     // Second Pin
     chassis.moveToPoint(12.0, -13.5, 750);
     chassis.turnToPoint(0, -27, 750);
-    chassis.moveToPoint(-1.0, -32.75, 750, {.maxSpeed = 100, .minSpeed = 40});
+    chassis.moveToPoint(-0.25, -30, 750, {.maxSpeed = 80, .minSpeed = 10});
     chassis.waitUntil(8);
     chassis.cancelMotion();
     chassis.moveToPoint(-1.45, -31, 750, {.maxSpeed = 40}, false);
@@ -280,7 +377,7 @@ void common_auto() {
     lift.setPctVel(-0.45);
     pros::delay(200);
     lift.setTarget(0);
-    pros::delay(100);
+    pros::delay(120);
 }
 
 // skills autonomous routine. this is a continuation of the common (near) autonomous.
@@ -343,7 +440,7 @@ void skills_auto() {
     claw_motor.move(127);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(8.0, 53.5, 750, {.maxSpeed = 60});
+    chassis.moveToPoint(6, 53.5, 750, {.maxSpeed = 60});
     chassis.waitUntilDone();
     pros::delay(500);
 
@@ -391,7 +488,7 @@ void skills_auto() {
     claw_motor.move(127);
     chassis.waitUntilDone();
     chassis.setPose((left_dist.get_distance()/25.4), 58- (front_dist.get_distance()/25.4), chassis.getPose().theta);
-    chassis.moveToPoint(7, 54, 750, {.maxSpeed = 60});
+    chassis.moveToPoint(5.9, 54, 750, {.maxSpeed = 60});
     chassis.waitUntilDone();
     pros::delay(500);
 
@@ -420,8 +517,8 @@ void skills_auto() {
     pros::delay(500);
 
     // Go Flip The Toggle
-    chassis.moveToPoint(8.0, 20, 1200, {.forwards = false});
-    chassis.moveToPoint(8.5, -10, 1200, {.forwards = false});
+    chassis.moveToPoint(11.0, 20, 1200, {.forwards = false});
+    chassis.moveToPoint(10.5, -10, 1200, {.forwards = false});
     lift.setTarget(0.15);
     // chassis.moveToPoint(10, -12, 1200, {.forwards = true});
     chassis.turnToHeading(90, 1000);
@@ -440,7 +537,7 @@ void skills_auto() {
     chassis.moveToPoint(58, -2.2 , 1200, {.maxSpeed = 60, .minSpeed = 10, .earlyExitRange = 1.5});
     lift.setTarget(0.6);
     // chassis.swingToHeading(90, lemlib::DriveSide::LEFT, 1000, {.maxSpeed = 80, .earlyExitRange = 1});
-    chassis.moveToPoint(72, 3.5, 1200,  {.maxSpeed = 60});
+    chassis.moveToPoint(72, 4, 1200,  {.maxSpeed = 60});
     // chassis.moveToPoint(70, 2, 400,  {.forwards = false, .maxSpeed = 30}, false);
     pros::delay(200);
     lift.setTarget(0.21);  // drop that ho
@@ -455,9 +552,9 @@ void skills_auto() {
 
 void autonomous() {
     // common_auto();  // near side
-    // far_auto();
+    far_auto();
     // modified_far_auto(); 
-    skills_auto();
+    // skills_auto();
 
     // for testing
     // chassis.waitUntilDone();
@@ -510,6 +607,10 @@ bool claw_open = false;
 
 // default op-control code for lemlib
 void opcontrol() {
+    // To run skills in driver... (if desired)
+    /*WAIT_UNTIL(master.get_digital(pros::E_CONTROLLER_DIGITAL_A));
+    skills_auto();*/ 
+
     // remove leftovers from autonomous control
     lift.setPctVel(0);
     lift.removeTarget();

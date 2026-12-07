@@ -1,7 +1,7 @@
 {
   "py/object": "pros.conductor.project.Project",
   "py/state": {
-    "project_name": "SKILLS",
+    "project_name": "FAR AUTON",
     "target": "v5",
     "templates": {
       "LemLib": {
@@ -635,9 +635,9 @@
       }
     },
     "upload_options": {
-      "icon": "planet",
+      "icon": "ufo",
       "description": "SLUGGERS! 12-6-26",
-      "slot": 3
+      "slot": 2
     },
     "use_early_access": false
   }
