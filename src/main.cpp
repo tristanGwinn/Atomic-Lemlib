@@ -126,13 +126,13 @@ void far_auto() {
     chassis.turnToPoint(0, -6, 750);
     chassis.moveToPoint(0, -6, 1000, {.minSpeed = 40, .earlyExitRange = 1}, false);  // move to score
     pros::delay(150);
-    lift.setPctVel(-0.65);  // drop that ho
-    claw_motor.move(-127);
+    lift.setPctVel(-0.60);  // drop that ho
+    pros::delay(50);
     lift.setTarget(0);
 }
 
 // this is a modified version of the regular far side autonomous routine. it scores the final pin of the original on a black goal
-void modified_far_auto(){
+void modified_far_auto() {
     // Intialize
     chassis.setPose(0, 1, 29);
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_HOLD);
@@ -409,14 +409,14 @@ void skills_auto() {
 
     // Go score in center goal (AVOIDING THE RED CUP & PIN)
     chassis.moveToPoint(20, 2, 1200, {.minSpeed = 40});
-    chassis.swingToHeading(25, lemlib::DriveSide::LEFT, 1000, {.minSpeed = 40, .earlyExitRange = 1.5});
-    chassis.moveToPoint(40, 5, 1200, {.minSpeed = 50, .earlyExitRange = 1});
-    chassis.moveToPoint(52, 5, 1200, {.minSpeed = 50, .earlyExitRange = 1.5});
+    chassis.swingToHeading(35, lemlib::DriveSide::LEFT, 1000, {.minSpeed = 40, .earlyExitRange = 1.5});
+    chassis.moveToPoint(37, 10, 1200, {.minSpeed = 50, .earlyExitRange = 1});
+    chassis.moveToPoint(50, 10, 1200, {.minSpeed = 50, .earlyExitRange = 1.5});
     lift.setTarget(0.4);
     chassis.swingToHeading(120, lemlib::DriveSide::RIGHT, 1000, {.minSpeed = 40, .earlyExitRange = 1.5});
-    chassis.moveToPoint(55, 0.76, 1200, {.maxSpeed = 70, .minSpeed = 30, .earlyExitRange = 1.5});
-    chassis.turnToHeading(90, 1000);
-    chassis.moveToPoint(67, 0, 1200,  {.maxSpeed = 70}, false);
+    chassis.moveToPoint(57, 0.76, 1200, {.maxSpeed = 70, .minSpeed = 30, .earlyExitRange = 1.5});
+    chassis.swingToHeading(90, lemlib::DriveSide::LEFT, 1000, {.minSpeed = 20, .earlyExitRange = 1});
+    chassis.moveToPoint(69, 0, 1200,  {.maxSpeed = 70}, false);
     lift.setTarget(0);  // drop that ho
     pros::delay(500);
 
@@ -486,6 +486,8 @@ void opcontrol() {
     // lift demonstration code, press right to cycle
     // liftDemo();
 
+    // claw_motor.set_brake_mode(MOTOR_BRAKE_HOLD);
+
     // TODO: make this not be a thread / use a cleaner solution
     pros::Task toggle_claw_task([&]() {
         while (true) {
@@ -497,6 +499,7 @@ void opcontrol() {
                 } else {
                     claw_motor.move(-127);
                     pros::delay(150);
+                    // claw_motor.brake();
                     claw_motor.move(-127 * 0.15);
                     claw_open = true;
                 }

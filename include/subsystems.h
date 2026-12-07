@@ -104,7 +104,7 @@ LiftSubsystem lift(
 );
 
 // claw motor
-pros::Motor claw_motor(-2, pros::MotorGearset::green);
+pros::Motor claw_motor(-2, pros::MotorGearset::blue);
 
 // toggle motor
 pros::Motor toggle_motor(10, pros::MotorGearset::green);
